@@ -46,7 +46,7 @@ function guide(config){
   add('pool','Swimming pool availability',/\bpool\b|swim(?:ming)?|泳池|游泳|游个泳/i,
     '酒店资料未确认有游泳池。想游泳可请前台核实是否有泳池，或推荐附近开放的泳馆。',
     'The hotel guide doesn’t confirm a swimming pool. Please check with reception before planning a swim, or ask about nearby pools.',[],true)
-  add('checkout','Departure, late checkout, return keys',/check[ -]?in (?:and|&) (?:check[ -]?)?out|check[\s-]*(?:ing\s*)?out|checkout|leav(?:e|ing) (?:the|my|our) room|vacate|depart(?:ure)? time|extend (?:my|our) stay|out of (?:my|our|the) room|depart(?:ure)? day|(?:keep|hold|use) (?:my|our|the) room|stay (?:until|till|past|longer)|return (?:my|the) key|when (?:must|should|do) (?:i|we) leave|check out|退房|离店|延迟退|续住/i,
+  add('checkout','Departure, late checkout, return keys',/check[ -]?in (?:and|&) (?:check[ -]?)?out|check[\s-]*(?:ing\s*)?out|checkout|leav(?:e|ing) (?:the|my|our) room|vacate|depart(?:ure)? time|extend (?:my|our) stay|out of (?:my|our|the) room|depart(?:ure)? day|(?:keep|hold|use|stay in) (?:my|our|the) room (?:until|till|past|longer|later)|(?:keep|hold|use) (?:my|our|the) room|stay (?:until|till|past|longer)|return (?:my|the) key|when (?:must|should|do) (?:i|we) leave|check out|退房|离店|延迟退|续住/i,
     '请在 '+c.checkout+' 前退房，把房卡交回大堂前台。想延迟退房或续住，请提前让前台确认房态和费用。',
     'Please check out by '+c.checkout+' and return your key at reception in the lobby. For a later departure or an extra night, ask the desk to confirm availability and any fee first.')
   add('charge','Phone chargers, cables and plug adapters',/\b(?:chargers?|cables?|power ?banks?|adapters?|adaptors?)\b|phone.{0,26}(?:battery|dying|charge|power)|(?:battery|power).{0,15}(?:low|dead|flat)|充电器|数据线|充电线|充电宝|手机.{0,6}(?:没电|充电)|转换插头/i,
@@ -68,8 +68,8 @@ function guide(config){
     '酒店在武汉市江岸区洞庭街 73 号。打车可向司机出示「武汉风貌巴公邸酒店，洞庭街73号」，请按现场道路指引上下车。',
     'Hotel Banov Townscape Wuhan is at 73 Dongting Street, Jiang’an District. Show your driver “请送我到武汉风貌巴公邸酒店，江岸区洞庭街73号，谢谢。” Follow local signs for the drop-off point.',['location'])
   add('metro','Nearest subway and walking distance',/metro|subway|underground|dazhi|public transit|public transport|地铁|大智路|交通|江汉路站|jianghan road station/i,
-    '大智路站可乘地铁 1、6 号线，A 口到酒店步行约 1 公里。江汉路站可乘 2、6 号线。请以当天导航和车站公告为准。',
-    'Dazhi Road (大智路, Lines 1 and 6) is about a 1 km walk from Exit A. Jianghan Road (江汉路) serves Lines 2 and 6. Check the station signs for service changes.',['metro','location'])
+    '按 ChinaGo 的酒店交通资料，最近的地铁站是大智路站（1、6 号线）。从 A 口到酒店步行约 1 公里。江汉路站可乘 2、6 号线。请以当天导航和车站公告为准。',
+    'ChinaGo lists Dazhi Road (大智路, Lines 1 and 6) as the nearest metro station. From Exit A, it’s about a 1 km walk to the hotel. Jianghan Road (江汉路) serves Lines 2 and 6. Check the station signs for service changes.',['drive','metro','location'])
   add('transfer','Airport pickup, shuttle, ride arrangements',/shuttle|airport (?:pick.?up|drop.?off|transfer)|pick .{0,8}up at the airport|接送机|接机|送机|班车/i,
     '须知未列接送机服务或班车时刻。请向前台确认当天车辆和费用，收到回复后再安排出行。',
     'The guide does not confirm an airport shuttle or pickup service. Please ask the desk about transport and fees before relying on a transfer.',[],true)
@@ -130,7 +130,7 @@ function guide(config){
   add('river','River walk, Yangtze views',/\briver|yangtze|waterfront|wharf|江[边景滩]|码头|长江|沿江/i,
     '沿黎黄陂路往沿江大道方向走，找粤汉码头，再根据入口指引到汉口江滩码头文化广场看江景。从酒店到粤汉码头一带单程约 15 分钟，继续走到江滩广场还要留出时间。实际用时请看步行导航。江滩关闭时请留在沿江大道。',
     'Follow Lihuangpi Road towards Yanjiang Avenue and Yuehan Wharf (粤汉码头). Follow the entrance signs to Wharf Culture Square in Hankou Riverside Park. Allow roughly 15 minutes one way from the hotel to the wharf, plus extra time to reach the square. Check live walking directions. Stay on Yanjiang Avenue if the park is closed.',['river'])
-  add('food','Local snacks and places to eat',/\b(?:local|wuhan|hankou|regional|traditional|authentic|hubei)(?: [a-z-]+){0,3} (?:food|dishes|cuisine|specialties|specialities|delicacies|cooking|flavou?rs|bites)\b|street food|snack|noodle|where (?:can|should|to|do).{0,12}eat|jiqing|doupi|reganmian|local breakfast|neighbou?rhood breakfast|美食|小吃|热干面|豆皮|吉庆街|好吃|哪里吃饭|本地菜/i,
+  add('food','Local snacks and places to eat',/\b(?:local|wuhan|hankou|regional|traditional|authentic|hubei)(?: [a-z-]+){0,3} (?:food|dishes|cuisine|speciali?t(?:y|ies)|delicac(?:y|ies)|cooking|flavou?rs|bites)\b|street food|snack|noodle|where (?:can|should|to|do).{0,12}eat|jiqing|doupi|reganmian|local breakfast|neighbou?rhood breakfast|美食|小吃|热干面|豆皮|吉庆街|好吃|哪里吃饭|本地菜/i,
     '去吉庆街可以找找武汉热干面和豆皮。热干面常拌芝麻酱，豆皮里常有糯米和肉丁。食材因店而异，有忌口请点单前询问。',
     'For a walk from the hotel, look up Jiqing Street (吉庆街) in your map app. Try hot dry noodles with sesame paste or doupi, a savoury sticky-rice snack often filled with diced meat. Ingredients vary, so check with the vendor before ordering.',['localFood','food'])
   add('nightFood','Supper, evening snacks, late meals',/late[ -]night (?:food|bite|meal|snack|dinner)|late (?:bite|dinner|supper|meal)|midnight snack|food (?:after|at night)|eat (?:tonight|late|at night|this evening)|open late|night market|night food|夜宵|宵夜|夜市|(?:晚上|傍晚|深夜|夜里|凌晨).{0,14}(?:吃|餐|小店|美食)|(?:吃|饭店|餐馆).{0,12}(?:晚上|深夜|夜里|凌晨)/i,
@@ -148,7 +148,7 @@ function guide(config){
   add('amenities','Elevators and accessibility',/elevator|wheelchair|accessible|accessibility|\blift\b|step.free|电梯|无障碍|轮椅|行动不便/i,
     '客房提供无线网络，大堂前台可协助寄存行李。老楼保留木楼梯，部分踏板不平。需要电梯、轮椅通道或无台阶房型，请先让前台确认从入口到房间的路线。',
     'Rooms have Wi-Fi and reception offers luggage storage. Some original wooden stair treads are uneven. If you need a lift, wheelchair access or a step-free room, ask reception to check the full route from the entrance.',['open'])
-  add('parking','Parking and charging',/park(?:ing| my car| our car)|garage|car park|停车|车位|充电桩|自驾/i,
+  add('parking','Parking and charging',/\b(?:parking|garage|car park|park (?:my|our|the|a) (?:car|vehicle)|place to park|where to park|(?:can|may|could|should|do|shall) (?:i|we) park|(?:need|want|able) to park|where to leave (?:my|our|the) car)\b|停车|车位|充电桩|自驾/i,
     '须知未确认酒店是否有专属停车位，也未列住客停车费或减免标准。开车来请先向前台核实可用停车场、收费和步行路线，暂时不能预留车位。',
     'On-site parking and guest parking rates aren’t confirmed. Before you drive, ask the desk about available parking, fees and the walking route. A space cannot be reserved here.',[],true)
   add('iron','In-room iron, ironing board or garment steamer',/\birons?\b|ironing board|clothes steamer|garment steamer|熨斗|熨衣板|烫衣板|挂烫机/i,
@@ -256,7 +256,7 @@ async function answerQuestion(env,config,text,lang,history){
   }
   if(/^(?:hi|hello|hey|good (?:morning|afternoon|evening)|你好|您好|嗨)[!！,.。？?\s]*$/i.test(text))return response('您好，欢迎来到巴公房子！想了解早餐、交通，还是老楼的故事？','Welcome to Bagong House! Would you like breakfast details, directions or the story of the building?')
   if(/^(?:thanks?(?: you)?|谢谢|感谢)[!！,.。\s]*$/i.test(text))return response('不客气，祝您住得愉快！','You’re very welcome. Enjoy your stay!')
-  const serviceRequest=cards.some(c=>['water','iron','lost','changeRoom','cot','supplies','clean','roomKey','repair','laundry','receipt','callTaxi'].includes(c.id)&&c.re.test(text))
+  const serviceRequest=cards.some(c=>['checkout','parking','water','iron','lost','changeRoom','cot','supplies','clean','roomKey','repair','laundry','receipt','callTaxi'].includes(c.id)&&c.re.test(text))
   if(!serviceRequest&&!/breakfast|housekeeping|clean|维修|打扫|早餐/i.test(text)&&/(?:room|suite|upgrade|booking|reservation).{0,35}(?:book|reserve|availab|guarantee|tonight|tomorrow|change|cancel|price|rate)|(?:guarantee|upgrade|availab|book|reserve).{0,28}(?:room|suite|reservation)|(?:今晚|明晚|预订|有没有|还有).{0,18}(?:大床房|双床房|标间|套房|空房)|房态|有房|有空房|空房|订房|预订房间|订一间|江景房|套房.*(?:有|订|空)|升级房型|房型升级|取消预订/i.test(text))return response('这里无法查看实时房态或保证特定房型。请转前台说明入住日期和房型偏好，由前台核实余房和价格。','I can’t check live availability or guarantee a room type here. Send your dates and room preference to the front desk to confirm availability and rates.',true)
   let hits=cards.filter(c=>c.re.test(text))
   const has=id=>hits.some(c=>c.id===id)
@@ -282,7 +282,7 @@ async function answerQuestion(env,config,text,lang,history){
   }
   const nearbyWalk=has('walk')&&/nearby|walk|stroll|on foot|near the hotel|around here|near here|附近|周边|漫步|步行|逛逛|散步/i.test(text)
   if(nearbyWalk&&!/this (?:building|hotel)|bagong house|这栋|巴公房子/i.test(text))omit('architecture','history','restore')
-  if(has('food')&&/noodles?|doupi|street food|local breakfast|jiqing|小吃|热干面|豆皮|吉庆街/i.test(text)&&!/hotel breakfast|breakfast buffet|早餐厅|酒店早餐|早餐有/i.test(text))omit('breakfast','dining')
+  if(has('food')&&/speciali?t(?:y|ies)|delicac(?:y|ies)|local (?:wuhan )?(?:food|dishes|cuisine)|noodles?|doupi|street food|local breakfast|jiqing|小吃|热干面|豆皮|吉庆街/i.test(text)&&!/hotel breakfast|breakfast buffet|早餐厅|酒店早餐|早餐有/i.test(text))omit('breakfast','dining')
   const byCar=/by car|drive\b|driving|car ride|by road|road journey|坐车|开车|驾车|自驾|车程|taxi|\bcab\b|didi|driver|ride.hail|打车|出租车|网约车|叫车|司机/i.test(text)
   const roadTrip=byCar&&!has('callTaxi')&&!/metro|subway|地铁|公交/i.test(text)&&(has('airport')||has('rail')||has('stationTaxi'))
   if(roadTrip){
@@ -313,6 +313,10 @@ async function answerQuestion(env,config,text,lang,history){
     if(!/metro|subway|public transport|地铁|公交/i.test(text))omit('airport','fromAir','transfer','stationTaxi','rail','fromRail')
   }
   if(has('checkout')&&!/metro|subway|how (?:can|do).{0,12}get to|地铁|公交|怎么去/i.test(text))omit('airport','fromAir','rail','fromRail')
+  if(has('parking')){
+    omit('walk')
+    if(!/address|directions|taxi|地址|导航/i.test(text))omit('address')
+  }
   if(has('receipt')||has('pool')||has('parking')||has('cot'))omit('unsupported')
   if(has('cot'))omit('supplies')
   if(has('changeRoom'))omit('desk')
@@ -340,7 +344,7 @@ async function answerQuestion(env,config,text,lang,history){
   if(hits[0]?.id==='checkout'&&hits.some(c=>c.id==='checkin'))hits.sort(c=>c.id==='checkin'?-1:0)
   // Keep frequent single questions instant. Use semantic routing for compound plans or unfamiliar phrasing.
   const complex=!hits.length||text.length>120||/layover|itinerary|plan (?:my|a)|catch .{0,8}(?:flight|train)|what if|能赶上|安排行程|怎么安排/i.test(text)
-  const direct=roadTrip||has('water')||has('iron')||taxiToHotel||nearbyWalk||hits.some(c=>['name','shapeReason','childrenMeal','charge','lost','laundry','food','cot','receipt','callTaxi','roomKey','checkout'].includes(c.id))
+  const direct=has('parking')||roadTrip||has('water')||has('iron')||taxiToHotel||nearbyWalk||hits.some(c=>['name','shapeReason','childrenMeal','charge','lost','laundry','food','cot','receipt','callTaxi','roomKey','checkout'].includes(c.id))
   const ai=complex&&!direct?await selectCards(env,cards,text,history):null
   const matched=ai?.selected.length?ai:{selected:hits,handoff:!!ai?.handoff}
   const timed=timing(text,matched.selected,config,lang)
