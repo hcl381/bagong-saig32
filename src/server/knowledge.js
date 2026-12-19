@@ -100,7 +100,7 @@ function guide(config){
   add('name','Who was Bagong, origin of the Chinese name',/巴公.{0,20}(?:指谁|指的是|是谁|什么人|哪位|什么意思|名字|得名|含义|称呼|几个人|哪个人)|(?:谁是|为何叫|为什么叫|什么叫).{0,4}巴公|who (?:is|was|were) (?:the )?bagong|what does (?:the name )?bagong mean|name bagong/i,
     '“巴公”是当时人们对俄国茶商巴诺夫兄弟的称呼。兄弟二人于 1910 年在汉口建成这座高等公寓，因而有了“巴公房子”这个名字。',
     '“Bagong” was the local name for the Banov brothers, two Russian tea merchants. They built this upscale apartment house in Hankou in 1910, giving Bagong House its name.',['open'])
-  add('history','Origins, age, original residents and name',/always (?:been )?a hotel|open(?:ed)? (?:its doors |to guests|to the public)|history|story|origins?|how old|why (?:is it|the name)|named|called|built|build\b|completed|completion|dates? (?:from|back)|began|what was (?:it|this|the building)|founded|who made|construct(?:ed|ion)|originally|used to be|banov brothers|tea merchant|what is bagong|tell me about (?:bagong|this building)|历史|故事|建成|建于|建造|建的|始建|最初|来历|由来|得名|多[少久]年|谁.*建|什么时[候间].*建|哪年|巴诺夫|茶商|原来|前身|介绍.*巴公|1910年/i,
+  add('history','Origins, age, original residents and name',/always (?:been )?a hotel|open(?:ed)? (?:its doors |to guests|to the public)|history|story|origins?|how old|why (?:is it|the name)|named|called|built|build\b|completed|completion|dates? (?:from|back)|began|what was (?:it|this|the building)|founded|who made|construct(?:ed|ion)|originally|used to be|banov brothers|tea merchant|what is bagong|tell me about (?:bagong|this building)|历史|故事|最早.{0,15}(?:做|干|用途|用来|用的)|最初用途|原先.{0,10}(?:用|做)|建成|建于|建造|建的|始建|最初|来历|由来|得名|多[少久]年|谁.*建|什么时[候间].*建|哪年|巴诺夫|茶商|原来|前身|介绍.*巴公|1910年/i,
     '1910 年，俄国茶商巴诺夫兄弟在汉口建成了巴公房子。“巴公”是人们对他们的称呼。这栋楼最初是高等公寓，也留下了汉口作为中俄茶叶贸易港口的印记。2024 年 12 月 5 日，这里以武汉风貌巴公邸酒店的身份开门迎客。',
     'The Banov brothers, Russian tea merchants known locally as “Bagong”, built this upscale apartment house in 1910. It recalls Hankou’s role in the tea trade between China and Russia. After restoration it opened as Hotel Banov Townscape Wuhan on 5 December 2024.',['open'])
   add('hotel','Opening date and number of hotel rooms',/open(?:ed|ing)?.{0,18}(?:as a |the )?hotel|(?:hotel|bagong house).{0,12}open(?:ed| as)|when did (?:the )?hotel open|bec(?:ome|ame) a hotel|turn(?:ed)? into a hotel|how many (?:guest ?)?rooms|变成酒店|改成酒店|开业|客房.*多少|多少间|几间房/i,
@@ -125,8 +125,8 @@ function guide(config){
     '去黄鹤楼可从江汉路乘地铁 2 号线，在积玉桥换乘 5 号线，至司门口黄鹤楼站下车。景区入口和开放时间请以现场公告为准。',
     'For Yellow Crane Tower, take Line 2 from Jianghan Road to Jiyuqiao (积玉桥), then Line 5 to Simenkou Yellow Crane Tower (司门口黄鹤楼). Check entrance and opening signs on arrival.',['metro'])
   add('walk','Nearby sightseeing, walking routes, cafes, photography',/nearby|near (?:here|the hotel|us)|around (?:here|the hotel|us)|on foot|within walking distance|historic (?:buildings|streets)|old buildings|spare.{0,10}(?:hour|minutes)|stroll|wand(?:er|ering)|go for a walk|走走|漫步|老街|游览|attractions?|sightsee|visit nearby|see (?:on foot|near)|(?:walk|stroll)(?:ing)? (?:route|tour|around|near)|go for a (?:walk|stroll)|explore|lihuangpi|coffee|caf[eé]|photograph|photos?|pictures?|things to do|周[边围]|附近|好玩|拍照|打卡|黎黄陂|咖啡|散步|逛逛|景点|游玩|步行路线/i,
-    '从酒店转到黎黄陂路，沿街看老窗和拱门，在街边咖啡馆歇脚。约有半小时可原路返回，有一小时可绕到咸安坊看老里份。想逛商店可以去江汉路步行街。',
-    'Start on Lihuangpi Road (黎黄陂路) for old façades and cafés. For a half-hour stroll, turn back along the same street. With an hour, add the lanes of Xian’an Fang (咸安坊). For shopping, head to Jianghan Road Pedestrian Street.',['walks'])
+    '按 ChinaGo 估算，从酒店步行到黎黄陂路约 7 分钟。沿街看老窗和拱门，在街边咖啡馆歇脚。约有半小时可原路返回，有一小时可绕到咸安坊看老里份。想逛商店可以去江汉路步行街。',
+    'ChinaGo estimates a 7-minute walk to Lihuangpi Road (黎黄陂路) for old façades and cafés. For a half-hour stroll, turn back along the same street. With an hour, add the lanes of Xian’an Fang (咸安坊). For shopping, head to Jianghan Road Pedestrian Street.',['walks','drive'])
   add('river','River walk, Yangtze views',/\briver|yangtze|waterfront|wharf|江[边景滩]|码头|长江|沿江/i,
     '沿黎黄陂路往沿江大道方向走，找粤汉码头，再根据入口指引到汉口江滩码头文化广场看江景。从酒店到粤汉码头一带单程约 15 分钟，继续走到江滩广场还要留出时间。实际用时请看步行导航。江滩关闭时请留在沿江大道。',
     'Follow Lihuangpi Road towards Yanjiang Avenue and Yuehan Wharf (粤汉码头). Follow the entrance signs to Wharf Culture Square in Hankou Riverside Park. Allow roughly 15 minutes one way from the hotel to the wharf, plus extra time to reach the square. Check live walking directions. Stay on Yanjiang Avenue if the park is closed.',['river'])
@@ -151,9 +151,12 @@ function guide(config){
   add('parking','Parking and charging',/\b(?:parking|garage|car park|park (?:my|our|the|a) (?:car|vehicle)|place to park|where to park|(?:can|may|could|should|do|shall) (?:i|we) park|(?:need|want|able) to park|where to leave (?:my|our|the) car)\b|停车|车位|充电桩|自驾/i,
     '须知未确认酒店是否有专属停车位，也未列住客停车费或减免标准。开车来请先向前台核实可用停车场、收费和步行路线，暂时不能预留车位。',
     'On-site parking and guest parking rates aren’t confirmed. Before you drive, ask the desk about available parking, fees and the walking route. A space cannot be reserved here.',[],true)
+  add('hairdryer','Hair dryer availability and storage',/吹风机|电吹风|风筒|hair[ -]?dryer|blow[ -]?dryer/i,
+    '须知未确认每间房都配有吹风机，也未列明存放位置。可以向前台申请借用，请先确认库存及送达时间。',
+    'The guide doesn’t confirm a hair dryer in every room or specify where it would be stored. Ask reception to borrow one and confirm availability and delivery.',[],true)
   add('iron','In-room iron, ironing board or garment steamer',/\birons?\b|ironing board|clothes steamer|garment steamer|熨斗|熨衣板|烫衣板|挂烫机/i,
-    '须知没有确认每间客房都配有熨斗或熨衣板。请转前台询问是否可借用、能否送到房间及有无费用。也可请前台确认代熨服务。',
-    'An iron and ironing board aren’t confirmed for every room. Ask the desk whether you can borrow them, whether staff can bring them up and whether a fee applies. You can also ask about pressing services.',[],true)
+    '须知没有确认每间客房都配有熨斗或熨衣板、挂烫机，也未注明存放位置。请转前台询问是否可借用、能否送到房间及有无费用。也可请前台确认代熨服务。',
+    'The guide doesn’t confirm an iron, ironing board or clothes steamer in every room, or specify where they are kept. Ask the desk whether you can borrow them, whether staff can bring them up and whether a fee applies. You can also ask about pressing services.',[],true)
   add('water','Drinking water and bottled water delivery',/瓶(?:装|饮用|纯净|矿泉)?水|饮用水|矿泉水|纯净水|(?:送|要|拿|加|补).{0,8}(?:杯|壶|点)水|bottl(?:ed|es? of) (?:drinking |mineral |spring |still )?water|drinking water|(?:bring|send|need|more|extra|get|have).{0,15}\bwater\b/i,
     '需要饮用水可转前台选择「补充用品」，写明瓶数和方便送达的时间。前台会确认是否能送到房间以及是否另收费。',
     'For bottled water, send a Room supplies request with the number of bottles and a convenient time. Reception can confirm delivery and any charge.',[],true)
@@ -261,6 +264,7 @@ async function answerQuestion(env,config,text,lang,history){
   let hits=cards.filter(c=>c.re.test(text))
   const has=id=>hits.some(c=>c.id===id)
   const omit=(...ids)=>{hits=hits.filter(c=>!ids.includes(c.id))}
+  if(has('hairdryer'))omit('laundry','supplies','unsupported')
   if(has('iron'))omit('laundry','unsupported')
   if(has('water')){
     if(/no hot water|hot water.{0,16}(?:working|shower)|热水器|没热水|淋浴/i.test(text))omit('water')
@@ -307,6 +311,7 @@ async function answerQuestion(env,config,text,lang,history){
       address.en+=' Travel time and fare vary with traffic. Enter your actual pickup point and this address in a map or ride app for a live estimate.'
     }
   }
+  if(has('fromRail')&&/(?:从|由)(?:这里|这儿|酒店|宾馆|巴公房子|巴公邸).{0,24}(?:火车站|汉口站|武汉站|武昌站|高铁站)|(?:去|前往|赶往|到)(?:汉口|武汉|武昌)(?:火车)?站|from (?:the |this )?hotel.{0,40}station/i.test(text))omit('fromRail')
   if(has('fromRail')&&/(?:train|depart(?:ure)?|leav(?:es|ing)) (?:leaves |departs )?from|(?:catch|board|take).{0,12}train|从.{0,8}站(?:(?:坐|乘|搭|赶)(?:火车|高铁|动车|列车)|发车)/i.test(text))omit('fromRail')
   if(has('callTaxi')){
     omit('address','desk','unsupported')
@@ -329,6 +334,7 @@ async function answerQuestion(env,config,text,lang,history){
   }
   if(has('nightFood'))omit('food','walk','dining')
   if(has('fromAir'))omit('airport','address','metro')
+  if(has('rail')&&/地铁|metro|subway/i.test(text)&&!byCar)omit('address')
   if(has('fromRail'))omit('rail','stationTaxi','address','metro')
   if(has('stationTaxi'))omit('address')
   if(has('breakfast')&&!/check[ -]?in|入住|拿房|订房/i.test(text))omit('checkin')
