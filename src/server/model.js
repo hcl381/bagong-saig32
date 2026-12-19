@@ -46,7 +46,10 @@ async function selectCards(env,cards,question,history){
 const phrases=[
   ['We’ve received your request and will be with you shortly.','已收到您的请求，我们会尽快处理。'],
   ['May I have your room number?','请问您的房间号是多少？'],['Delivered. Enjoy your stay!','已送达，祝您入住愉快！'],
-  ['Thank you','谢谢'],['Thank you very much','非常感谢'],['You’re welcome','不客气'],['Hello','您好'],['OK','好的'],
+  ['My key card won’t open the door. Can you help?','我的房卡打不开门，可以帮忙吗？'],
+  ['I lost my room key','我的房卡丢了'],['Please don’t touch anything on the desk','别动桌上的东西'],
+  ['Please clean my room','我想找人打扫一下屋子'],['Please bring an extra duvet','请给我加一床被子'],
+  ['Please also bring two hangers','另外再送两个衣架'],['Thank you','谢谢'],['Thank you very much','非常感谢'],['You’re welcome','不客气'],['Hello','您好'],['OK','好的'],
   ['Please bring two towels','请送两条毛巾'],['I need two extra towels','我需要另外两条毛巾'],
   ['Please clean my room','请打扫我的房间'],['The air conditioner is not working','空调坏了'],
   ['We will send them up shortly','我们马上送到'],['We have received your request','已收到您的请求'],
@@ -108,13 +111,45 @@ function supplyToEnglish(part){
   if(n<0)return ''
   return (n?n+' ':'')+(modifiers[m[2]]||'')+(n===1?item[0]:plural(item[0]))
 }
+function namedSupplies(raw){
+  const items=raw.split(/和|以及|、|还有/).map(item=>{
+    if(/^(?:雨伞|伞)$/.test(item))return 'your umbrella'
+    const name=supplyToEnglish(item)
+    return name?(/^\d/.test(name)?name:'the '+name):''
+  })
+  return items.every(Boolean)?items.join(' and '):''
+}
+const places={前台:'reception',大堂:'the lobby',一楼大堂:'the ground-floor lobby',一楼前台:'ground-floor reception',大堂前台:'the lobby desk',一楼大堂前台:'the ground-floor reception desk',礼宾台:'the concierge desk',房间:'your room',门口:'your door',房门口:'your door',房门外:'your door',餐厅:'the restaurant',一楼餐厅:'the ground-floor restaurant'}
+function deskClause(text){
+  const pickup=text.match(/^(.{1,30}?)(?:请您|请|可以|可|需要|需|麻烦您|麻烦)(?:您)?(?:前往|到|在|去|来)(.{1,10}?)(?:自行|自助)?(?:领取|取用|取走|取|借用|借取)$/)
+  const reverse=text.match(/^(?:请您|请|可以|可|需要|需|麻烦您|麻烦)(?:您)?(?:前往|到|在|去|来)(.{1,10}?)(?:自行|自助)?(?:领取|取用|取走|取|借用|借取)(.{1,30})$/)
+  if(pickup||reverse){
+    const item=namedSupplies(pickup?pickup[1]:reverse[2])
+    const place=places[pickup?pickup[2]:reverse[1]]
+    if(item&&place)return (/可以|可在|可到/.test(text)?'You can ':'Please ')+(/借用|借取/.test(text)?'borrow ':'collect ')+item+' at '+place
+  }
+  const sent=text.match(/^(.{1,35}?)(?:我们)?(?:将|会|将在|预计|大约|约|大概|在){0,3}([一二两三四五六七八九十]{1,3}|\d{1,3})分钟(后|内|左右)?(?:为您|给您|就|会|帮您){0,3}(?:送到|送达|送来|送上去|送过去|送至|送去)(?:您|您的)?(.{0,10})$/)
+  if(sent){
+    const item=namedSupplies(sent[1]),n=hanCount(sent[2])
+    if(!item||n<=0||(sent[4]&&!places[sent[4]]))return ''
+    return 'We will deliver '+item+(sent[4]?' to '+places[sent[4]]:'')+(sent[3]==='内'?' within ':' in ')+(/预计|大约|约|大概|左右/.test(text)?'about ':'')+n+(n===1?' minute':' minutes')
+  }
+  const fast=text.match(/^(.{1,30}?)(?:将|会)?(马上|稍后|立即|尽快)(?:为您|给您)?(?:送到|送达|送来|送上去|送过去|送至)(?:您的|您)?(.{0,10})$/)
+  if(fast){
+    const item=namedSupplies(fast[1])
+    if(item&&(!fast[3]||places[fast[3]]))return 'We will deliver '+item+(fast[3]?' to '+places[fast[3]]:'')+(/马上|立即/.test(text)?' right away':' shortly')
+  }
+  return ''
+}
 // Translate only a whole recognised clause. An unknown clause keeps the entire original untranslated.
 function translateClause(input,zh){
   const simple=phrase(input,zh)
   if(simple)return simple
   if(zh){
     const text=input.replace(/\s/g,'').replace('半小时','30分钟')
-    const eta=text.match(/^(?:我们|服务员|工作人员|客房部)?(?:将|会|预计|大约|约|大概|需要|在){0,3}([一二两三四五六七八九十]{1,3}|\d{1,3})分钟(后|内|左右)?(?:为您|给您|就|会|可以|帮您){0,3}(送到|送达|送来|送上去|送过去|到达|到|过去|上门)(?:房间|您房间|您的房间|门口)?$/)
+    const compound=deskClause(text)
+    if(compound)return compound
+    const eta=text.match(/^(?:我们|服务员|工作人员|客房部)?(?:将|会|预计|大约|约|大概|需要|在){0,3}([一二两三四五六七八九十]{1,3}|\d{1,3})分钟(后|内|左右)?(?:为您|给您|就|会|可以|帮您|我们){0,3}(送到|送达|送来|送上去|送过去|到达|到|过去|上门)(?:房间|您房间|您的房间|门口)?$/)
     if(eta){
       const n=hanCount(eta[1])
       if(n<1)return ''
@@ -133,6 +168,17 @@ function translateClause(input,zh){
     return pieces.every(Boolean)?(request[1].startsWith('不')?'Please do not bring ':'Please bring ')+pieces.join(' and '):''
   }
   const text=input.toLowerCase().replace(/[’]/g,"'").replace(/^(?:hi|hello)[, ]+/,'').replace(/,? (?:please|thanks|thank you)$/,'').replace(/\s+/g,' ')
+  const pickup=text.match(/^(?:please |you can )?(?:collect|pick up) (?:your |the )?(.+) (?:at|in|from) (?:the )?(reception|lobby|front desk|concierge desk|ground-floor reception)$/)
+  if(pickup){
+    const item=supplyToChinese(pickup[1])
+    if(item)return '请到'+({reception:'前台',lobby:'大堂','front desk':'前台','concierge desk':'礼宾台','ground-floor reception':'一楼前台'})[pickup[2]]+'领取'+item
+  }
+  const sent=text.match(/^(?:(?:we will|we'll) (?:deliver|bring) (?:the |your )?(.+)|(?:the |your )?(.+) will be delivered) (in|within) (five|ten|fifteen|twenty|thirty|\d{1,3}) minutes?$/)
+  if(sent){
+    const item=supplyToChinese(sent[1]||sent[2])
+    const n=Number(sent[4])||({five:5,ten:10,fifteen:15,twenty:20,thirty:30})[sent[4]]
+    if(item&&n)return item+'将在'+n+'分钟'+(sent[3]==='within'?'内':'后')+'送到'
+  }
   const eta=text.match(/^(?:we will|we'll|i will|i'll) (deliver it|deliver them|bring it|bring them|be there|arrive) (in|within) (about |around )?(one|two|five|ten|fifteen|twenty|thirty|\d{1,3}) minutes?$/)
   if(eta){
     const n=Number(eta[4])||({one:1,two:2,five:5,ten:10,fifteen:15,twenty:20,thirty:30})[eta[4]]
@@ -142,18 +188,18 @@ function translateClause(input,zh){
   if(/^(?:please )?(?:leave|put) (?:it|them) (?:at|outside|by) (?:my|the) door$/.test(text))return '请放在门口'
   const request=text.match(/^(?:(?:please |can you |could you |would you |would you kindly )?(?:please )?(?:send|bring|deliver|get|give)(?: (?:me|us|up))?|(?:can|could|may) (?:i|we) (?:please )?(?:get|have|borrow)|(?:i|we) (?:need|would like)|i'd like|we'd like|(?:please )?(?:do not|don't) (?:send|bring)|(?:i|we) (?:do not|don't) need) (.+)$/)
   if(!request)return ''
-  const when=request[1].match(/ (at|after|before|in) (\d{1,2}(?::\d{2})? ?(?:am|pm)?|\d{1,3} minutes?)$/)
+  const when=request[1].match(/ (at|after|before|by|in) (\d{1,2}(?::\d{2})? ?(?:am|pm)?|\d{1,3} minutes?)$/)
   let words=when?request[1].slice(0,when.index):request[1]
   const where=words.match(/ (?:to|for) (?:my room|our room|room (\d{1,6}))$/)
   if(where)words=words.slice(0,where.index)
   const parts=words.split(/, (?:and )?| and | & /).map(supplyToChinese)
   if(!parts.every(Boolean))return ''
-  const time=when?when[2].replace('minutes','分钟').replace('minute','分钟')+({at:'时',after:'之后',before:'之前',in:'后'})[when[1]]:''
+  const time=when?when[2].replace('minutes','分钟').replace('minute','分钟')+({at:'',after:'之后',before:'之前',by:'前',in:'后'})[when[1]]:''
   const action=/do not|don't/.test(text)?(text.includes('need')?'不需要':'请不要送'):text.includes('borrow')?'请借给我':'请送'
   return time+action+parts.join('和')+(where?'到'+(where[1]||'我的')+'房间':'')
 }
 function localTranslation(text,zh){
-  const clauses=text.trim().replace(/[,，]?\s*(?:please|thank you|thanks)[.!?]*$/i,'').split(zh?/[，。；！!？?\n,]+/:/[.!?;\n]+|,\s*(?=please (?:do |don|leave|bring|send))/i).map(v=>v.trim()).filter(Boolean)
+  const clauses=text.trim().replace(/[,，]?\s*(?:please|thank you|thanks)[.!?]*$/i,'').split(zh?/[，。；！!？?\n,]+/:/[.!?;\n]+|,\s*(?:but )?(?=please (?:do |don|leave|bring|send|collect|pick))/i).map(v=>v.trim()).filter(Boolean)
   if(!clauses.length)return ''
   const translated=clauses.map(v=>translateClause(v,zh))
   return translated.every(Boolean)?translated.join(zh?'. ':'。')+(zh?'.':'。'):''

@@ -74,6 +74,21 @@ async function test(){
   assert.match((await ask('Is breakfast included in my room rate?')).answer,/booking confirmation/)
   assert.match((await ask('What about the airport shuttle?')).answer,/does not confirm an airport shuttle/)
   assert.match((await ask('Can my room be cleaned tomorrow at 9am?')).answer,/Housekeeping/)
+  assert.match((await ask('My key card won’t open the door. Can you help?')).answer,/deactivate/)
+  assert.match((await ask('我把房卡落在房间了','zh')).answer,/现场核验/)
+  assert.match((await ask('Do I have to show my passport, or can I do it tomorrow?')).answer,/in person/)
+  const tea=await ask('巴公房子跟茶叶有什么渊源？','zh')
+  assert.match(tea.answer,/巴诺夫/)
+  assert.ok(tea.sources.length)
+  assert.match((await ask('Can you help me get back to the hotel?')).answer,/洞庭街73号/)
+  assert.match((await ask('How can I get to the hotel from Wuchang Station?')).answer,/Line 4 to Hongshan/)
+  assert.match((await ask('Where can I eat late at night?')).answer,/Jiqing Street/)
+  assert.doesNotMatch((await ask('I will arrive for breakfast at 9am.')).answer,/Check-in starts/)
+  assert.match((await ask('我今晚十点后才到店，可以吗？','zh')).answer,/深夜抵达/)
+  assert.match((await ask('I have a train from Hankou station. How do I get there?')).answer,/directly to Hankou/)
+  assert.match((await ask('可否帮我把衣服熨一下？','zh')).answer,/熨烫/)
+  assert.match((await ask('Was this always a hotel? When did it open to guests?')).answer,/apartment house/)
+  assert.doesNotMatch((await ask('想去江滩吹吹风，步行怎么走？','zh')).answer,/打车|司机|洞庭街/)
   assert.equal((await ask('Unconfirmed fictional event details?')).handoff,true)
   console.log('PASS · '+questions.length+' English question assertions, citations, Chinese times and follow-up')
   await query(env.DESK_KEY,'desk/config',{...guest.config,checkout:'11:00'})
@@ -126,6 +141,9 @@ async function test(){
   assert.notEqual(first.ticket.id,separate.ticket.id)
   console.log('PASS · concurrent create retry, guest/desk message replay, different payload and scope')
   const replies=[
+    ['小毛巾会在十五分钟内送到，雨伞请到大堂领取。',/small towels within 15 minutes.*collect your umbrella at the lobby/],
+    ['两条浴巾预计十分钟后送至房间，雨伞请您到一楼前台领取。',/2 bath towels to your room in about 10 minutes.*ground-floor reception/],
+    ['牙刷和毛巾马上送到，请到礼宾台领取雨伞。',/right away.*concierge desk/],
     ['好的，我们十五分钟内送到。',/within 15 minutes/],
     ['预计二十分钟后送到。',/about 20 minutes/],
     ['我们半小时后送到',/in 30 minutes/],
@@ -138,6 +156,8 @@ async function test(){
   const msg=async text=>(await request(key,'guest','message',{text})).message
   assert.match((await msg('Please do not send two pillows.')).zh,/不要送两/)
   assert.match((await msg('Could I have two bottles of water after 8 pm?')).zh,/8 pm之后.*两瓶水/)
+  assert.equal((await msg('小毛巾会在十五分钟内送到，雨伞不能借出。')).en,'')
+  assert.match((await msg('The towels will be delivered within ten minutes. Please collect your umbrella at reception.')).zh,/毛巾将在10分钟内送到.*前台领取雨伞/)
   const untranslated=await msg('Please bring three towels, but only if the light is off.')
   assert.equal(untranslated.zh,'')
   await request(second.code,'desk','translate',{messageId:untranslated.id},404)

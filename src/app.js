@@ -43,7 +43,7 @@ function home(){
 const mini = (name,minutes) => `<button class="pill" data-tool="${name}" data-minutes="${minutes||''}">${ic(({building:'building',route:'compass',taxi:'pin'})[name],16)}${tools().find(x=>x[0]===name)[1]}${minutes?' · '+minutes+t(' 分钟',' min'):''}</button>`
 const chip = text => `<button class="pill" data-ask="${esc(text)}">${esc(text)}</button>`
 function follow(q,answer) {
-  const taxi = /司机|地址|打车|酒店在哪|怎么回|driver|address|taxi|cab|didi/i.test(q)
+  const taxi = /司机|地址|打车|出租车|约车|酒店在哪|导航|怎么回|(?:回|返回|到|去)(?:咱们|这家|我们)?(?:酒店|巴公|饭店)|driver|address|taxi|\bcab\b|didi|ride.?hail|directions|(?:get|go|come|find|take me|way|return|back).{0,28}(?:hotel|bagong|banov|巴公)|where is (?:the |this )?hotel/i.test(q)
   const route = /周边|逛|步行|散步|漫步|游览|路线|附近|街巷|打卡|空闲|nearby|walk|stroll|route|explore|spare time|time to kill/i.test(q)
   const building = /历史|建筑|砖|年代|故事|谁建|谁是|history|built|architect|story|brick|old is/i.test(q)
   const minute = q.match(/(\d{1,3})\s*(?:分钟|min)/i)

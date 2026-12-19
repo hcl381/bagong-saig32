@@ -125,6 +125,34 @@ export const states = () => ({open:t('待接单','Waiting'),working:t('处理中
 export const state = ticket => `<span class="state ${esc(ticket.status)}">${states()[ticket.status]}</span>`
 export const badge = count => count ? `<i class="badge">${count}</i>` : ''
 export const countUnread = tickets => tickets.reduce((a,b)=>a+b.unread,0)
+// Browser-only previews stay in this page's memory. Never write them back to a ticket.
+const previews=new Map()
+function previewText(value){
+  return `<div class="device-preview"><small>${t('设备译文 · 仅本机可见','On-device translation · Only visible here')}</small><div class="copy">${esc(value)}</div></div>`
+}
+async function translateHere(button){
+  const Translator=window.Translator
+  if(!Translator?.availability || !Translator?.create)return false
+  const sourceLanguage=button.dataset.source
+  const targetLanguage=sourceLanguage==='en'?'zh':'en'
+  const pair={sourceLanguage,targetLanguage}
+  const original=button.closest('article').querySelector('.copy').textContent
+  let translator
+  try {
+    const ready=await Promise.race([Translator.availability(pair),new Promise(resolve=>setTimeout(()=>resolve('unavailable'),1200))])
+    if(ready!=='available')return false
+    const signal=AbortSignal.timeout(6500)
+    translator=await Translator.create({...pair,signal})
+    const text=(await translator.translate(original,{signal})).trim()
+    if(!text||text===original)return false
+    previews.set(button.dataset.retry,text)
+    for(const retry of document.querySelectorAll('[data-retry]')){
+      if(retry.dataset.retry===button.dataset.retry)retry.closest('small').outerHTML=previewText(text)
+    }
+    return true
+  }catch{return false}
+  finally{translator?.destroy?.()}
+}
 export function message(m) {
   const mine = m.from === (staff?'desk':'guest')
   const translation = m[lang]
@@ -134,7 +162,7 @@ export function message(m) {
   const display = target ? translation : m.text
   const alternate = target ? m.text : (m.zh===m.text?m.en:m.zh)
   return `<article class="bubble ${mine?'mine':''}"><small>${sender} · ${clock(m.createdAt,true)} ${mine && m.read ? t(' · 已读',' · Read') : ''}</small><div class="copy">${esc(display)}</div>
-    ${alternate && alternate!==display ? `<details><summary>${target?t('译文 · 查看原文','Translated · Show original'):t('查看翻译','Show translation')}</summary><div class="copy">${esc(alternate)}</div></details>` : !m.zh || !m.en ? `<small>${t('暂无翻译 · 显示原文','Translation unavailable · Original shown')} <button class="retry" data-retry="${esc(m.id)}" data-ticket="${esc(m.ticketId)}">${t('重新翻译','Retry translation')}</button></small>` : ''}</article>`
+    ${alternate && alternate!==display ? `<details><summary>${target?t('译文 · 查看原文','Translated · Show original'):t('查看翻译','Show translation')}</summary><div class="copy">${esc(alternate)}</div></details>` : previews.has(m.id) ? previewText(previews.get(m.id)) : !m.zh || !m.en ? `<small>${t('暂无翻译 · 显示原文','Translation unavailable · Original shown')} <button class="retry" data-source="${m.zh?'zh':'en'}" data-retry="${esc(m.id)}" data-ticket="${esc(m.ticketId)}">${t('重新翻译','Retry translation')}</button></small>` : ''}</article>`
 }
 export const ratingView = ticket => `<div class="rated"><b>${t('住客评价','Guest rating')} · ${ticket.rating}/5</b> ${esc(ticket.comment)}</div>`
 export function composer(id,hint,value='',busy=false) {
@@ -159,6 +187,8 @@ document.addEventListener('click',async event=>{
   button.disabled=true
   button.textContent=t('翻译中…','Translating…')
   try{
+    if(await translateHere(button))return
+    if(!button.isConnected)return
     const {message}=await api((staff?'desk':'guest')+'/translate',{ticketId:button.dataset.ticket,messageId:button.dataset.retry})
     if(!message?.zh||!message?.en)toast(t('翻译暂不可用，已保留原文。','Translation unavailable. The original is still here.'))
     else document.dispatchEvent(new Event('translated'))

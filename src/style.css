@@ -216,3 +216,6 @@ body:has(.thread) .mast{position:sticky;top:0;z-index:5;background:var(--paper)}
   :lang(en) .foot .textlink{border:0;padding-left:0}
   .foot{margin-top:3px}
 }
+.device-preview{margin-top:8px}
+.bubble .device-preview small{color:var(--red)}
+.device-preview .copy{font-size:14px;text-align:left}
