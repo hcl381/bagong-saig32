@@ -16,7 +16,7 @@ async function test(){
     assert.equal(r.status,status,path+' '+JSON.stringify(result).slice(0,150))
     return result
   }
-  for(const [path,status] of [['/',200],['/desk',200],['/desk/',200],['/server/index.js',404],['/.openai/hosting.json',404],['/__proto__',404]]){
+  for(const [path,status] of [['/',200],['/desk',200],['/desk/',200],['/web',200],['/m.js',200],['/server/index.js',404],['/.openai/hosting.json',404],['/__proto__',404]]){
     const r=await app.fetch(new Request(host+path),env)
     assert.equal(r.status,status,path)
   }

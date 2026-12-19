@@ -2,17 +2,26 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f8f4ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="巴公 1910">
+<meta name="format-detection" content="telephone=no">
 <title>巴公 1910 · 随身礼宾 | Bagong 1910 Concierge</title>
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/explore.css">
-<script type="module" src="/app.js"></script>
+<link rel="stylesheet" href="/m.css">
+<script type="module" src="/m.js"></script>
 </head>
-<body>
-<header class="mast" id="header"></header>
+<body class="m">
+<aside class="m-aside" id="aside"></aside>
+<div class="m-app">
+<header class="m-top" id="header"></header>
 <main id="main"></main>
 <footer id="dock"></footer>
+<nav class="m-tabs" id="tabs"></nav>
+</div>
 <dialog class="sheet" id="sheet"></dialog>
 <div role="status" id="toast"></div>
 </body>

@@ -30,6 +30,7 @@ async function serve(req,env) {
   if(path.startsWith('/api/')) return router(req,env,path)
   if(path==='/')path='/index.html'
   if(path==='/desk'||path==='/desk/')path='/desk.html'
+  if(path==='/web'||path==='/web/')path='/web.html'
   if(!Object.hasOwn(resources,path)||!['GET','HEAD'].includes(req.method))return new Response('Not found',{status:404})
   const [type,data,binary]=resources[path]
   const body=req.method==='HEAD'?null:binary?Uint8Array.from(atob(data),c=>c.charCodeAt(0)):data

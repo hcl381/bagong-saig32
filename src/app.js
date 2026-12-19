@@ -1,4 +1,4 @@
-import {$,t,lang,switchLanguage,esc,api,sendOnce,sensitive,privacy,clock,ic,brand,langBtn,badge,countUnread,state,kinds,message,composer,ratingView,sheet,toast} from './client.js'
+import {$,t,lang,switchLanguage,esc,api,sendOnce,sensitive,privacy,clock,ic,brand,langBtn,badge,countUnread,state,kinds,message,composer,ratingView,sheet,toast,replyLanguage,guessKind} from './client.js'
 import {art,bell} from './art.js'
 const main = $('#main'), dock = $('#dock'), box = $('#sheet')
 let data = {tickets:[],messages:[]}, chat = JSON.parse(localStorage.getItem('bagong-chat') || '[]')
@@ -14,6 +14,7 @@ function header(){
   $('#header').innerHTML=`<div class="wrap nav">${brand()}<div class="menu">
     <button class="plain" data-act="guide">${ic('book')}<span>${t('住宿须知','Stay guide')}</span></button>
     <button class="plain" data-act="inbox">${ic('mail')}<span>${t('我的消息','Messages')}</span>${badge(countUnread(data.tickets))}</button>
+    <a class="plain" href="/">${ic('phone')}<span>${t('手机版','Mobile')}</span></a>
     ${langBtn()}</div></div>`
 }
 const questions = ()=>[
@@ -77,19 +78,6 @@ function conversation() {
   ${pending?`<div class="thinking"><span class="spin"></span>${t('正在为您查找…','Looking that up…')}</div>`:''}
   ${!chat.length ? `<div class="actions">${questions().map(([,q])=>chip(q)).join('')}</div>`:''}</div></section>`
 }
-function replyLanguage(text) {
-  if(/用英语|用英文|in English\b/i.test(text))return 'en'
-  if(/用中文|in Chinese\b/i.test(text))return 'zh'
-  const rest=text.replace(/巴公房子|巴公饭店|武汉巴公|巴公|汉口火车站|武汉天河机场|黎黄陂路|江汉路|汉口江滩|武汉|汉口|武昌|汉阳/g,' ')
-  const chinese=rest.match(/[\u3400-\u9fff]/g)
-  if(chinese){
-    const english=rest.match(/[a-z]+/ig)||[]
-    if(english.length>=2 && /\b(?:how|where|when|what|is|are|can|could|will|would|please|does|do|which|who|why)\b/i.test(rest) && english.length>=chinese.length/2)return 'en'
-    return 'zh'
-  }
-  if(/[a-z]{3}/i.test(text)&&!/^\s*(wi[ -]?fi|wlan|bagong)(\s|[?！!？.])*$/i.test(text))return 'en'
-  return /[\u3400-\u9fff]/.test(text)?'zh':lang
-}
 async function ask(text) {
   text = text.trim()
   if(!text)return
@@ -145,7 +133,7 @@ function pair(){
 function contactForm(){
   const last = page()==='chat'?chat.findLast(x=>x.role==='user')?.text:''
   const text = $('#ask textarea')?.value.trim() || last || ''
-  const kind = /打扫|清洁|清扫|clean/i.test(text)?'housekeeping':/坏|修|漏|空调|broken|working|repair/i.test(text)?'repair':/毛巾|牙刷|枕头|送|towel|toothbrush|pillow/i.test(text)?'supplies':'other'
+  const kind = guessKind(text)
   sheet(t('联系前台','Contact the front desk'),`<form class="fields" id="request">
    <p class="muted">${t('演示前台。仅发送下方内容，请勿填写证件信息。','Demo front desk. Only the details below are shared. Please leave out ID or passport information.')}</p>
    <div class="columns"><label>${t('服务类型','Request type')}<select name="kind">${Object.entries(kinds()).map(([k,v])=>`<option value="${k}" ${kind===k?'selected':''}>${v}</option>`).join('')}</select></label>

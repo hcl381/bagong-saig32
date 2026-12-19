@@ -25,6 +25,21 @@ export function sensitive(input){
     /(?:证件|身份[証证]|护照|護照|通行证|驾照|签证|passport|identification|identity\s*(?:card)?|\bid\b|visa|driv\w*\s+licen[cs]e).{0,36}?(?:\d[\s.\-_A-Z]*){3}/is.test(normal) ||
     /(?:证件|身份证|护照|護照)(?:号码?|信息|照片|扫描件)?\s*[：:=#]\s*\S|(?:passport|id\s*card|identity\s*document)\s*(?:no\.?|number|#|details)?\s*[:=#]\s*\S|[PVI]<[A-Z]{3}|data:\s*\w+\/|base64,/i.test(normal)
 }
+// Shared by the mobile and desktop guest pages.
+export function replyLanguage(text) {
+  if(/用英语|用英文|in English\b/i.test(text))return 'en'
+  if(/用中文|in Chinese\b/i.test(text))return 'zh'
+  const rest=text.replace(/巴公房子|巴公饭店|武汉巴公|巴公|汉口火车站|武汉天河机场|黎黄陂路|江汉路|汉口江滩|武汉|汉口|武昌|汉阳/g,' ')
+  const chinese=rest.match(/[\u3400-\u9fff]/g)
+  if(chinese){
+    const english=rest.match(/[a-z]+/ig)||[]
+    if(english.length>=2 && /\b(?:how|where|when|what|is|are|can|could|will|would|please|does|do|which|who|why)\b/i.test(rest) && english.length>=chinese.length/2)return 'en'
+    return 'zh'
+  }
+  if(/[a-z]{3}/i.test(text)&&!/^\s*(wi[ -]?fi|wlan|bagong)(\s|[?！!？.])*$/i.test(text))return 'en'
+  return /[\u3400-\u9fff]/.test(text)?'zh':lang
+}
+export const guessKind = text => /打扫|清洁|清扫|clean/i.test(text)?'housekeeping':/坏|修|漏|空调|broken|working|repair/i.test(text)?'repair':/毛巾|牙刷|枕头|送|towel|toothbrush|pillow/i.test(text)?'supplies':'other'
 export const privacy = () => t('请移除证件号码、照片或链接后再发送。','Please remove ID or passport details, images and links before sending.')
 export function guestKey(){
   let key = localStorage.getItem('bagong-guest')
@@ -113,10 +128,13 @@ const paths={
   check:'M4 12l5 5L20 6',
   external:'M8 5H4v15h15v-4M11 13l9-9m-8 0h8v8',
   send:'M3 3l18 9-18 9 3-9zm3 9h15',
-  spark:'M12 1c0 7 4 11 11 11-7 0-11 4-11 11 0-7-4-11-11-11C8 12 12 8 12 1Z'
+  spark:'M12 1c0 7 4 11 11 11-7 0-11 4-11 11 0-7-4-11-11-11C8 12 12 8 12 1Z',
+  home:'M3 11 12 3l9 8M5 9.5V21h5v-6h4v6h5V9.5',
+  phone:'M7 2h10v20H7zM11 18h2',
+  desktop:'M2 4h20v13H2zM8 21h8M12 17v4'
 }
 export const ic = (name,size=20)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[name]+'"/></svg>'
-export const brand = () => `<a class="brand" href="${staff?'/desk':'/'}"><svg width="42" height="49" aria-hidden="true" viewBox="0 0 40 48" fill="none" stroke="currentColor" stroke-width="1.45">
+export const brand = () => `<a class="brand" href="${staff?'/desk':location.pathname.startsWith('/web')?'/web':'/'}"><svg width="42" height="49" aria-hidden="true" viewBox="0 0 40 48" fill="none" stroke="currentColor" stroke-width="1.45">
 <path d="M1 45h38M4 42V20a16 16 0 0 1 32 0v22M8 42V20a12 12 0 0 1 24 0v22M8 21h24M8 24h24M20 8v34M12 24v18M28 24v18M4 32h4m24 0h4M4 34h4m24 0h4M8 33h24M20 21 10 13m10 8 10-8M2 20h5m26 0h5M1 24h7m24 0h7M2 42h36"/>
 <path fill="currentColor" d="M18 2h4l-1 6h-2z"/></svg><span>巴公 1910<small>BAGONG 1910</small></span></a>`
 export const langBtn = () => `<button class="plain language" data-act="lang">${ic('globe',18)}${t('English','中文')}</button>`

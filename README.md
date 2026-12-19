@@ -1,6 +1,6 @@
 # 巴公 1910 · Bagong 1910
 
-[住客端](https://bagong-saig32.fairywand32768.chatgpt.site/) ｜ [前台工作台](https://bagong-saig32.fairywand32768.chatgpt.site/desk)
+[住客端 · 手机](https://bagong-saig32.fairywand32768.chatgpt.site/) ｜ [桌面版](https://bagong-saig32.fairywand32768.chatgpt.site/web) ｜ [前台工作台](https://bagong-saig32.fairywand32768.chatgpt.site/desk)
 
 SAIG 第 32 题。独立参赛系统。住宿须知为自拟示例，服务请求由本站前台处理，酒店没有接单或履约义务。请勿发送证件、真实房号或敏感资料。
 
@@ -15,7 +15,7 @@ SAIG 第 32 题。独立参赛系统。住宿须知为自拟示例，服务请�
 
 使用 Node.js 22.16 以上，构建和服务仅用内置模块。运行 node build.mjs、node verify.cjs、node preview.mjs。访问 http://127.0.0.1:15332/ 或 /desk，Ctrl+C 停止。预览采用内存 SQLite，服务重启后本地工单重置。浏览器可保留语言偏好与对话，请避免在共享设备使用。
 
-- src/app.js、client.js、art.js 和 style.css 用于住客端与共享交互。src/desk.js 和 desk.css 用于前台。src/explore.js 和 explore.css 提供建筑探索、漫步和司机卡。
+- 住客端以手机为主：src/index.html、m.js、m.css 是 `/` 的移动界面，宽屏时居中显示。src/web.html 与 app.js 是 `/web` 桌面版。client.js、art.js 和 style.css 为两端共用。src/desk.js 和 desk.css 用于前台。src/explore.js 和 explore.css 提供建筑探索、漫步和司机卡。
 - src/server/index.js 处理授权、API、工单、已读、评价及配置。src/server/knowledge.js 提供双语事实、时间判断、出处和多轮问答。src/server/model.js 负责意图选择、翻译与重试。src/server/privacy.js 检查内容。
 - build.mjs 生成 dist/server/index.js。部署到自己的 Cloudflare Worker 须绑定 D1 数据库 DB，首次访问自动建表。Sites 部署需替换 .openai/hosting.json 的项目标识。环境变量 SAIG_KEY 调用赛方模型，DESK_KEY 是至少 12 字符的总前台口令，应随机生成并保密。不要将它们写入源码。
 - D1 保存匿名会话映射、配对码、须知、请求、服务消息及译文、已读状态、评价和短时限流计数。配对码为持续访问凭证。总前台请在使用后退出。问答记录存于浏览器，礼宾页可清空对话，该操作不会删除服务记录。
