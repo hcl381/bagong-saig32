@@ -1,0 +1,67 @@
+.staff .nav{height:75px}
+.staff .entry{display:grid;grid-template-columns:55% 37%;gap:6%;align-items:center;min-height:calc(100svh - 80px);padding-block:36px}
+.entry img{width:100%;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse 65% 66%,black 67%,transparent 100%)}
+.entry h1{font-size:38px;margin:10px 0 16px}
+.entry form{margin:22px 0 14px}
+.entry .pill{color:var(--red)!important;min-height:46px;border-radius:12px}
+.office-title,.office-title>div,.job-head,.job>div,.filters,.quick,#step{display:flex;align-items:center;gap:12px}
+.office-title,.job>div{justify-content:space-between}
+.office-title{margin:24px 0}.office h1{font-size:30px}
+#connection,.office small,.office .job p{font-size:13px;color:var(--muted)}
+#connection i{display:inline-block;width:7px;height:7px;background:#478063;border-radius:50%;vertical-align:middle;margin:0 6px}
+.board{height:calc(100dvh - 206px);min-height:520px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--white);display:grid;grid-template-columns:35% 65%}
+.board aside,#conversation{display:flex;flex-direction:column;min-height:0;min-width:0}
+.board aside{border-right:1px solid var(--line)}
+.filters{gap:4px;border-bottom:1px solid var(--line);padding:14px 9px;justify-content:space-around;flex-wrap:wrap}
+.filters button{font-size:13px;padding:5px 6px;border-radius:6px}
+.filters button[aria-pressed=true]{background:var(--ink);color:white}
+.filters span{font-size:12px}
+.queue,#feed{overflow:auto;flex:1}
+.queue>.muted{text-align:center;padding-top:32px}
+.job{width:100%;text-align:left;padding:18px 20px!important;border-bottom:1px solid var(--line)!important;position:relative}
+.job[aria-pressed=true]{background:#f0e9db;box-shadow:inset 3px 0 var(--red)}
+.job:hover{background:#f4efe5}
+.job b{font-size:16px}
+.office .job p{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:5px 0 9px;font-size:15px;color:var(--ink)}
+.idle{margin:auto;max-width:360px;text-align:center;padding:24px}
+.idle svg{margin:auto;color:var(--red)}
+.idle h2{margin:12px 0 8px}
+.idle p{color:var(--muted);margin-bottom:18px}
+.idle .textlink svg{margin:0}
+.job-head{padding:17px 24px;border-bottom:1px solid var(--line)}
+.job-head h2{font-size:20px;overflow-wrap:anywhere}
+.job-head .iconbtn{display:none}
+#step{margin-left:auto;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+#feed{background:#f9f6ee;padding:24px;gap:15px}
+.desk-compose{border-top:1px solid var(--line);padding:14px 20px 18px}
+.quick{flex-wrap:wrap;gap:7px;margin-bottom:11px}
+.quick .pill{font-size:13px;padding:4px 10px!important}
+.desk-compose .composer{padding:6px 8px 6px 14px;box-shadow:none}
+.desk-compose .send{width:37px;height:37px}
+.staff .sheet:has(#config){width:min(650px,94vw)}
+@media(max-width:760px){
+  .staff .entry{grid-template-columns:1fr;gap:10px;padding:10px 0 24px;max-width:450px;align-content:center}
+  .entry img{max-height:28vh;object-fit:contain}
+  .entry h1{font-size:29px;text-align:center}.staff .nav{height:65px}
+  .board{grid-template-columns:1fr;height:calc(100dvh - 158px);min-height:370px}
+  .office-title{margin:14px 0;gap:5px}.office h1{font-size:22px}
+  .office-title>div{display:block}.office-title .textlink{font-size:13px}
+  .board aside{border:0}.board.focused aside,.board:not(.focused) #conversation{display:none}
+  .job-head .iconbtn{display:flex}
+  .job-head{padding:10px;gap:7px}.job-head h2{font-size:17px}
+  .job-head small{display:block;font-size:11px}
+  .job-head .primary{font-size:12px;padding:4px 10px!important;min-height:32px}
+  .job-head .state{font-size:11px;padding:2px 7px}
+  #feed,.desk-compose{padding:12px}
+  .quick .pill{font-size:12px;padding:4px 7px!important}
+  .job .badge{position:static}
+  .staff .menu{gap:12px}
+  #config .columns{grid-template-columns:1fr}
+}
+.entry figure{margin:0;position:relative}
+.entry figcaption{position:absolute;right:5%;bottom:0;color:var(--muted);font-size:11px}
+@media(max-width:760px){
+ #step{flex-direction:column;align-items:flex-end;gap:5px}
+ #step .state{font-size:12px}
+ .job-head h2{font-size:16px}
+}

@@ -1,0 +1,189 @@
+const sourcesById={
+  fitness:['璞富腾 · 酒店设施','Preferred Hotels · Amenities','https://www.preferredhotels.cn/hotel/hotel-banov-townscape-wuhan'],
+  open:['2024 · 百年巴公房子变身酒店对外开放','2024 · The opening of Hotel Banov','https://www.wuhan.gov.cn/sy/whyw/202412/t20241206_2494358.shtml'],
+  restore:['2022 · 巴公房子复活记','2022 · Restoring Bagong House','https://www.wuhan.gov.cn/sy/whyw/202205/t20220525_1976737.shtml'],
+  metro:['武汉市政府 · 地铁出行指引','City of Wuhan · Metro guide','https://3g.wuhan.gov.cn/sy/whyw/202501/t20250131_2528060.shtml'],
+  airport:['武汉市交通运输局 · 机场交通','Wuhan Transport Bureau · Airport links','https://jtj.wuhan.gov.cn/jtzx/zwdt/202311/t20231109_2298362.shtml'],
+  rail:['武汉地铁集团 · 武汉站换乘','Wuhan Metro · Wuhan Railway Station','https://www.wuhan.gov.cn/hdjl/lxgs/202404/t20240414_2388334.shtml'],
+  walks:['武汉市政府 · 老街漫游','City of Wuhan · Historic streets','https://www.wuhan.gov.cn/sy/whyw/202305/t20230510_2198424.shtml'],
+  river:['武汉市政府 · 沿江街区','City of Wuhan · Riverfront','https://www.wuhan.gov.cn/sy/whyw/202602/t20260215_2730584.shtml'],
+  food:['武汉市商务局 · 汉味小吃','Wuhan Commerce Bureau · Local food','https://sw.wuhan.gov.cn/xwdt/mtbd/202310/t20231004_2274212.shtml'],
+  location:['携程 · 酒店位置','Ctrip · Hotel location','https://m.ctrip.com/html5/hotel/hoteldetail/124576571.html']
+}
+function guide(config){
+  const cards=[]
+  function add(id,topic,re,zh,en,refs=[],desk=false){
+    cards.push({id,topic,re,zh,en,refs,desk})
+  }
+  const c=config
+  add('wifi','Internet name and password',/wi[\s-]?fi|get online|go online|internet|wireless|password|network|wlan|ssid|无线|上网|网络|密码/i,
+    '客房可免费上网。连接「'+c.wifi+'」，密码是 '+c.password+'。连接不上可请前台协助。',
+    'Wi-Fi is free. Join “'+c.wifi+'” and enter the password “'+c.password+'”. If you have trouble connecting, the front desk can help.')
+  add('breakfast','Breakfast time, location and inclusion',/break\s*fast|morning meal|早[饭餐点]|早上.*吃|早上.*饭|过早/i,
+    '早餐在'+c.place+'供应，时间为 '+c.breakfast+'。是否含早请看预订确认单，前台可帮您核对。',
+    'Breakfast is served at '+c.placeEn+' from '+c.breakfast+'. Your booking confirmation shows whether it’s included. The front desk can check for you.')
+  add('checkout','Departure, late checkout, return keys',/check[ -]?in (?:and|&) (?:check[ -]?)?out|check[\s-]*(?:ing\s*)?out|checkout|leav(?:e|ing) (?:the|my|our) room|vacate|depart(?:ure)? time|extend (?:my|our) stay|out of (?:my|our|the) room|depart(?:ure)? day|(?:keep|hold|use) (?:my|our|the) room|stay (?:until|till|past|longer)|return (?:my|the) key|when (?:must|should|do) (?:i|we) leave|check out|退房|离店|延迟退|续住/i,
+    '请在 '+c.checkout+' 前退房，把房卡交回大堂前台。想延迟退房或续住，请提前让前台确认房态和费用。',
+    'Please check out by '+c.checkout+' and return your key at reception in the lobby. For a later departure or an extra night, ask the desk to confirm availability and any fee first.')
+  add('checkin','Arrival time and process, early or late arrival',/check[\s-]*(?:ing\s*)?in|check in|arriv(?:e|ing|al)|early access|get (?:the |my )?keys|access (?:my|our|the) room|get (?:into|to) (?:my|our|the) room|(?:room|keys?) ready|after midnight|late at night|入住|拿房|房卡|几点能住|就到|到达|办理入|抵达|提前到|晚到|到店/i,
+    '入住从 '+c.checkin+' 开始，请到一楼大堂前台报预订信息并领取房卡。提前或深夜到店，请先联系前台确认。',
+    'Check-in starts at '+c.checkin+'. Have your booking ready at the ground-floor reception desk to collect your key. For an early or late arrival, contact the desk in advance.')
+  add('luggage','Bag storage before arrival or after departure',/luggage|baggage|suitcase|(?:store|keep|leave|hold|drop).{0,20}\bbags?\b|left luggage|行李|寄存|存包/i,
+    '入住前或退房后可在一楼前台办理当日行李寄存。请保管好领取凭条，贵重物品随身携带，过夜存放需另行确认。',
+    'You can leave bags at the ground-floor desk on the day you arrive or depart. Keep your claim ticket and take valuables with you. Ask first about overnight storage.')
+  add('address','Address, directions for taxi or car',/address|located|where (?:are you|is (?:the |this )?hotel)|driver|taxi|cab\b|didi|ride.?hail|directions|地址|酒店在哪|打车|出租车|网约车|导航/i,
+    '酒店在武汉市江岸区洞庭街 73 号。打车可向司机出示「武汉风貌巴公邸酒店，洞庭街73号」，请按现场道路指引上下车。',
+    'The hotel is at 73 Dongting Street, Jiang’an District, Wuhan. Show your driver “武汉风貌巴公邸酒店，江岸区洞庭街73号”. Follow local signs for the drop-off point.',['location'])
+  add('metro','Nearest subway and walking distance',/metro|subway|underground|dazhi|public transit|public transport|地铁|大智路|交通/i,
+    '大智路站可乘地铁 1、6 号线，A 口到酒店步行约 1 公里。江汉路站可乘 2、6 号线。请以当天导航和车站公告为准。',
+    'Dazhi Road (大智路, Lines 1 and 6) is about a 1 km walk from Exit A. Jianghan Road (江汉路) serves Lines 2 and 6. Check the station signs for service changes.',['metro','location'])
+  add('airport','Wuhan Tianhe Airport by metro in either direction',/airport|flight|tianhe|air port|机场|航班|飞机|接机|送机/i,
+    '往返天河机场可在江汉路站乘地铁 2 号线，机场方向请选终点为天河机场的列车。江汉路站与酒店间可步行或打车。早晚班机请先查运营时间和路况。',
+    'Metro Line 2 links Jianghan Road (江汉路) and Tianhe Airport (天河机场). For the airport, choose a train marked 天河机场. Walk or take a taxi between the hotel and Jianghan Road. Check service hours for early or late flights.',['airport','metro'])
+  add('rail','Train stations, Hankou and Wuhan Railway Station',/rail(?:way|road)|train station|hankou station|wuhan station|high.speed train|火车站|高铁|武汉站|汉口站|武昌站/i,
+    '汉口站和武汉站是两个不同的车站，请核对车票上的站名。汉口火车站和江汉路站之间可乘地铁 2 号线。往返武汉站可在洪山广场换乘 2、4 号线。行李较多可请前台协助叫车。',
+    'Hankou and Wuhan Railway Stations are different. Use the station printed on your ticket. Line 2 runs between Jianghan Road and Hankou Railway Station (汉口站). For Wuhan Railway Station (武汉站), change between Lines 2 and 4 at Hongshan Square (洪山广场). With heavy bags, ask the desk for a taxi.',['rail','airport'])
+  add('desk','Human service, reception contact, phone',/front desk|human|staff|reception|concierge|talk to|speak to|contact|phone number|operator|前台|人工|真人|联系|电话|客服/i,
+    '演示须知中前台 24 小时值班。从房内电话拨 '+c.phone+'，或到一楼大堂前台。也可以在这里转前台，提交后可查看处理进度和回复。',
+    'Our sample guide lists 24-hour reception. Dial '+c.phone+' from your room or visit reception in the ground-floor lobby. You can also send a request here and follow the replies in your inbox.',[],true)
+  add('history','Origins, age, original residents and name',/history|story|origins?|how old|why (?:is it|the name)|named|called|built|build\b|completed|completion|dates? (?:from|back)|began|what was (?:it|this|the building)|founded|who made|construct(?:ed|ion)|originally|used to be|banov brothers|tea merchant|what is bagong|tell me about (?:bagong|this building)|历史|故事|建成|建于|建造|建的|始建|最初|来历|由来|得名|多[少久]年|谁.*建|什么时[候间].*建|哪年|巴诺夫|茶商|原来|前身|介绍.*巴公|1910年/i,
+    '1910 年，俄国茶商巴诺夫兄弟在汉口建成了巴公房子。“巴公”是人们对他们的称呼。这栋楼最初是高等公寓，也留下了汉口作为中俄茶叶贸易港口的印记。2024 年 12 月 5 日，这里以武汉风貌巴公邸酒店的身份开门迎客。',
+    'The Banov brothers, Russian tea merchants known locally as “Bagong”, built this upscale apartment house in 1910. It recalls Hankou’s role in the tea trade between China and Russia. After restoration it opened as Hotel Banov Townscape Wuhan on 5 December 2024.',['open'])
+  add('hotel','Opening date and number of hotel rooms',/open(?:ed|ing)?.{0,18}(?:as a |the )?hotel|(?:hotel|bagong house).{0,12}open(?:ed| as)|when did (?:the )?hotel open|bec(?:ome|ame) a hotel|turn(?:ed)? into a hotel|how many (?:guest ?)?rooms|变成酒店|改成酒店|开业|客房.*多少|多少间|几间房/i,
+    '2024 年 12 月 5 日，武汉风貌巴公邸酒店正式开业。开业报道记载，老公寓改造出了 45 间客房，保留下来的原有格局让许多房间各不相同。',
+    'Hotel Banov Townscape Wuhan opened on 5 December 2024. The opening report counted 45 guest rooms. The original apartment layout gave many of them distinctive floor plans.',['open'])
+  add('restore','Restoration, bricks, wooden stairs, columns',/restor|renovat|preserv|brick|staircase|pillar|column|修[复缮]|保护修|翻新|红砖|清水墙|门柱|木楼梯/i,
+    '工匠剥去粉刷层，检查约 56 万块红砖，用老砖和配色砖粉修补破损处。楼内 10 座木楼梯得以保留，踏板新旧相间，还能看见被脚步磨出的浅凹。',
+    'Craftspeople stripped paint from about 560,000 red bricks, inspected them and repaired damage with old bricks and colour-matched brick powder. All ten wooden staircases survived. Look for the shallow dips worn into the old treads.',['restore','open'])
+  add('architecture','Architectural style, triangle, courtyard, facade',/architectur|what (?:shape|materials?)|made of|style|triang|courtyard|facade|façade|dome|design of|建筑风格|建筑特色|建筑特点|什么形状|外墙|什么材料|俯瞰|三角|立面|天井|中庭|穹顶|大巴公|小巴公/i,
+    '巴公房子采用古典复兴风格，砖木结构，红砖墙面配拱券、立柱和曲栏。靠兰陵路的是大巴公，靠黎黄陂路的是小巴公，两座楼之间围出三角形天井。',
+    'Look for red brick, arches, columns and curved railings on this Classical Revival brick-and-timber building. Big Bagong faces Lanling Road and Little Bagong faces Lihuangpi Road. A triangular courtyard sits between them.',['open'])
+  add('tea','Tea Road, exhibition, visiting the heritage site',/tea (?:road|route|trade)|museum|exhibition|tour (?:inside|the building)|non.guests?|heritage site|文物|万里茶道|博物馆|展览|参观/i,
+    '这里是中俄万里茶道的重要遗存，2021 年列为湖北省文物保护单位。开业报道提到大巴公一楼中庭的万里茶道展览馆，展出茶刀、天平等物件。请向前台确认当天开放和预约方式。',
+    'Bagong House is part of the historic tea route between China and Russia. It received provincial heritage protection in 2021. The opening report describes a Tea Road exhibition with tea knives and scales by Big Bagong’s ground-floor courtyard. Ask reception about current access and reservations.',['open'])
+  add('walk','Nearby sightseeing, walking routes, cafes, photography',/nearby|near (?:here|the hotel|us)|around (?:here|the hotel|us)|on foot|old buildings|spare.{0,10}(?:hour|minutes)|stroll|wand(?:er|ering)|go for a walk|走走|漫步|老街|游览|attractions?|sightsee|visit nearby|see (?:on foot|near)|(?:walk|stroll)(?:ing)? (?:route|tour|around|near)|go for a (?:walk|stroll)|explore|lihuangpi|coffee|caf[eé]|photograph|photos?|pictures?|things to do|周[边围]|附近|好玩|拍照|打卡|黎黄陂|咖啡|散步|逛逛|景点|游玩|步行路线/i,
+    '从酒店转到黎黄陂路，沿街看老窗和拱门，在街边咖啡馆歇脚。约有半小时可原路返回，有一小时可绕到咸安坊看老里份。想逛商店可以去江汉路步行街。',
+    'Start on Lihuangpi Road (黎黄陂路) for old façades and cafés. For a half-hour stroll, turn back along the same street. With an hour, add the lanes of Xian’an Fang (咸安坊). For shopping, head to Jianghan Road Pedestrian Street.',['walks'])
+  add('river','River walk, Yangtze views',/\briver|yangtze|waterfront|wharf|江[边景滩]|码头|长江|沿江/i,
+    '沿黎黄陂路往沿江大道方向走，找粤汉码头，再根据入口指引到汉口江滩码头文化广场看江景。从酒店慢走往返约一小时。江滩关闭时请留在沿江大道。',
+    'Follow Lihuangpi Road towards Yanjiang Avenue and Yuehan Wharf (粤汉码头). Follow the entrance signs to Wharf Culture Square in Hankou Riverside Park. Allow about an hour out and back. Stay on Yanjiang Avenue if the park is closed.',['river'])
+  add('food','Local snacks and places to eat',/local (?:food|dishes|cuisine|specialties)|street food|snack|noodle|where (?:can|should|to|do).{0,12}eat|jiqing|美食|小吃|热干面|豆皮|吉庆街|好吃|哪里吃饭|本地菜/i,
+    '去吉庆街可以找找武汉热干面和豆皮。热干面常拌芝麻酱，豆皮里常有糯米和肉丁。食材因店而异，有忌口请点单前询问。',
+    'Try Jiqing Street (吉庆街) for hot dry noodles with sesame paste or doupi, a savoury sticky-rice snack often filled with diced meat. Ingredients vary, so check with the vendor before ordering.',['food'])
+  add('dining','Hotel dining, restaurant and bar',/restaurant|dinn?er|lunch|bistro|\bbar\b|dining|cocktail|餐厅|晚餐|午餐|酒馆|酒吧|用餐/i,
+    '开业报道介绍了巴公小酒馆 Le Marchand 和四楼的 1910 Bar。当天营业时间、菜单和订位情况请向前台确认。',
+    'The opening report featured Le Marchand bistro and the fourth-floor 1910 Bar. Check with reception for today’s hours, menu and reservations.',['open'])
+  add('diet','Dietary needs, vegetarian, halal and allergies',/vegetarian|vegan|halal|kosher|gluten|allerg|dietary|素食|过敏|忌口|清真|无麸质/i,
+    '请在用餐前让前台联系餐厅核对食材和烹饪方式。这里无法确认特定餐食供应或保证没有交叉接触。',
+    'Please ask the desk to check ingredients and preparation with the kitchen before you eat. Special meals and a separate preparation area cannot be guaranteed here.',[],true)
+  add('fitness','Facilities, 24h gym, bookable spa, roof garden',/facilit|amenit|gym|fitness|work ?out|spa\b|massage|rooftop|roof garden|设施|健身|锻炼|水疗|按摩|屋顶|露台/i,
+    '酒店资料列有 24 小时健身中心和屋顶花园。水疗服务需提前预约，花园当天开放情况可向前台确认。',
+    'The hotel lists a 24-hour fitness centre and a rooftop garden. Spa treatments require an advance appointment. Please ask reception about garden access today.',['fitness'])
+  add('amenities','Elevators and accessibility',/elevator|wheelchair|accessible|accessibility|\blift\b|step.free|电梯|无障碍|轮椅|行动不便/i,
+    '客房提供无线网络，大堂前台可协助寄存行李。老楼保留木楼梯，部分踏板不平。需要电梯、轮椅通道或无台阶房型，请先让前台确认从入口到房间的路线。',
+    'Rooms have Wi-Fi and reception offers luggage storage. Some original wooden stair treads are uneven. If you need a lift, wheelchair access or a step-free room, ask reception to check the full route from the entrance.',['open'])
+  add('parking','Parking and charging',/park(?:ing| my car| our car)|garage|car park|停车|车位|充电桩|自驾/i,
+    '老街停车位有限。开车来请先问前台当天可用的停车场、收费和步行路线，现场按路牌停放。这里不能预留车位。',
+    'Parking in the historic streets is limited. Ask the desk to confirm the nearest available car park, charges and walking route before you drive. This chat cannot reserve a space.',[],true)
+  add('laundry','Laundry and ironing',/laundry|wash my clothes|dry.clean|ironing|洗衣|干洗|熨烫/i,
+    '洗衣或熨烫可联系前台，说明衣物件数和希望取回的时间。费用和能否当天送回需先确认。',
+    'For laundry or ironing, tell the desk how many items you have and when you need them back. Ask for the price and collection time before handing them over.',[],true)
+  add('clean','Room cleaning and linen',/housekeeping|clean(?:ing)? (?:my|the|our) room|room clean|change (?:my |the )?(?:sheets|linen)|打扫|清扫|换床单|客房清洁/i,
+    '可转前台选择「客房清洁」，写下适合打扫的时间。离开房间时请确认是否挂有“请勿打扰”牌。前台回复后再以约定时间为准。',
+    'Send a Housekeeping request with a convenient time. Check the Do Not Disturb sign when you leave. The desk will reply to confirm the timing.',[],true)
+  add('supplies','Towels, bottled water, chargers, toiletries, extra bedding',/towels?|toothbrush|soap|shampoo|bottl(?:ed|es? of) water|pillows?|blankets?|slippers?|charger|adapter|toiletries|毛巾|浴巾|瓶装水|矿泉水|牙刷|枕头|被子|拖鞋|充电器|转换头|洗漱/i,
+    '转前台后请选择「补充用品」，写明物品、数量和方便接收的时间。前台会回复确认是否有货及送达安排。',
+    'Choose Room supplies when you send this to the desk. Include the items, quantity and a convenient time. The desk can confirm availability and delivery.',[],true)
+  add('repair','Maintenance, temperature, noise and outages',/broken|not working|doesn.t work|no hot water|leaking|air.?con|\ba\/?c\b|too (?:hot|cold)|noisy|noise|repair|maintenance|坏了|空调|噪音|太吵|没热水|漏水|报修|不工作|故障/i,
+    '请转前台并选择「设施报修」，写明出现问题的位置、情况和方便上门的时间。紧急情况请直接拨房内电话 '+c.phone+' 联系前台。',
+    'Send a Maintenance request with the location, the problem and a time staff can visit. For urgent help, dial '+c.phone+' from your room.',[],true)
+  add('quiet','Quiet hours, smoking',/smok|cigarette|vaping|quiet hours|吸烟|抽烟|禁烟|安静时段/i,
+    '室内请勿吸烟。22:00 至次日 08:00 请调低音量，走廊内轻声交谈。室外指定吸烟点可向前台询问。',
+    'Please keep indoor spaces smoke-free. Quiet hours run from 22:00 to 08:00. Reception can point you to a designated outdoor smoking area.')
+  add('unsupported','Rates, deposits, booking changes, pool, pets, room service and unconfirmed facilities',/pool|pets?\b|room service|price|deposit|how much|cancell?|refund|invoice|payment|credit card|lost .{0,20}(?:key|card)|room rate|exchange rate|泳池|游泳|宠物|送餐|押金|房价|费用|退款|发票|支付|房卡.*丢/i,
+    '这项服务或收费暂未在须知中确认。请转前台说明需求，等前台核实后再做安排。',
+    'The stay guide does not confirm this service or charge. Send your question to reception for a current answer before making plans.',[],true)
+  add('notice','House rules and current notices',/notices?|announcements?|house rules|guest guide|须知|公告|规定|通知|注意事项/i,
+    c.notice||'入住 '+c.checkin+' 起，退房 '+c.checkout+' 前。室内禁烟，请在 22:00 至次日 08:00 保持安静。',
+    c.noticeEn||'Check in from '+c.checkin+' and check out by '+c.checkout+'. No indoor smoking. Quiet hours are 22:00 to 08:00.')
+  return cards
+}
+
+function clockValue(input){
+  const s=input.replace(/[一二两三四五六七八九十]{1,3}(?=点|时|分)/g,n=>String(hanCount(n))).normalize('NFKC').toLowerCase().replaceAll('.m.','m').replace('半','30分')
+  if(/\bnoon\b|中午十二点/.test(s))return 720
+  if(/\bmidnight\b|午夜十二点/.test(s))return 0
+  const match=s.match(/(?:^|[^\d])([01]?\d|2[0-3])\s*(?:(?::|点|时)\s*([0-5]\d)?\s*分?\s*(am|pm)?|(am|pm)\b)/)
+  if(!match)return null
+  const hour=Number(match[1]),period=match[3]||match[4]
+  const adjusted=hour<=12&&(period||/下午|晚上|凌晨/.test(s))?hour%12+((period==='pm'||/下午|晚上/.test(s))?12:0):hour
+  return adjusted*60+Number(match[2]||0)
+}
+function timing(text,selected,config,lang){
+  const minute=clockValue(text)
+  if(minute==null)return null
+  const result=(zh,en,handoff=false)=>({answer:lang==='zh'?zh:en,handoff})
+  const id=selected.find(c=>['checkin','checkout','breakfast'].includes(c.id))?.id
+  if(!id)return null
+  if(/airport|flight|train|机场|火车|飞机|航班/i.test(text)){
+    return result('请以实际到达酒店的时间为准，路程和排队时间可能变化。','Allow time for the journey and any queues. What matters is when you reach the hotel.',true)
+  }
+  if(id==='breakfast'){
+    const [a,b]=config.breakfast.split(/\s*[-~–—至到]\s*/).map(clockValue)
+    if(a==null||b==null||a>=b)return null
+    if(minute<a)return result('这个时间早餐还没开始，请提前问前台能否安排打包。','That’s before breakfast starts. Ask the desk in advance whether a takeaway is possible.',true)
+    if(minute>=b)return result('这个时间已到或超过早餐结束时间，请向前台询问其他用餐选择。','That is at or after the end of breakfast service. Ask reception about other dining options.',true)
+    return result('这个时间在早餐供应时段内。','That time falls within breakfast service.')
+  }
+  const cutoff=clockValue(config[id])
+  if(cutoff==null)return null
+  if(id==='checkout')return minute>cutoff?
+    result('这会超过正常退房时间，需要前台先确认延迟退房，不能保证免费。','That’s past the regular checkout time. Please ask reception to approve a late checkout first. A fee may apply.',true):
+    result('这个时间可以正常退房。','That’s within the usual checkout time.')
+  if(minute<300&&/midnight|night|late|凌晨|午夜|深夜|半夜|(?:[0-4])(?::\d\d)?\s*am/i.test(text))return result('午夜后到店请提前与前台核对预订日期，确认是否需预订前一晚并保留房间。','For a midnight or overnight arrival, contact reception before travelling. Confirm the booking date and whether you need the preceding night reserved.',true)
+  if(minute<cutoff)return result('这比正常入住时间早。您可以先到大堂寄存行李，能否提前拿房要看当天房态。','That’s before regular check-in. You can leave bags at reception. Early room access depends on availability.',true)
+  if(minute>=1320)return result('预计深夜抵达，请提前联系前台确认保留房间。','For a late-night arrival, contact reception ahead of time to confirm your room will be held.',true)
+  return result('这个时间在正常入住开始时间之后或正好开始。','That’s at or after the usual check-in time.')
+}
+function shortFollowUp(text,history,cards){
+  const last=history.filter(m=>m.role==='user').at(-1)
+  if(!last||text.length>90)return []
+  const previous=cards.filter(c=>c.re.test(last.text))
+  if(!previous.length)return []
+  if(clockValue(text)!=null||/earlier|later|what about (?:then|tomorrow)|提前呢|晚一点|早一点|来得及吗/i.test(text))return previous.slice(0,1)
+  const find=id=>cards.find(c=>c.id===id)
+  if(/who built|how old|who were they|谁建|多大|几岁/i.test(text))return [find('history')]
+  if(/where|what (?:time|floor)|when|how (?:far|late|early)|is (?:it|that) (?:free|included)|weekend|which (?:line|exit)|在哪里|在哪|几楼|几点|时间呢|位置呢|多少钱|免费吗|包含吗|哪一站|哪个口|周末呢/i.test(text))return previous.slice(0,1)
+  return []
+}
+async function answerQuestion(env,config,text,lang,history){
+  const cards=guide(config)
+  const response=(zh,en,handoff=false)=>({answer:lang==='en'?en:zh,sources:[],handoff,mode:'guide'})
+  if(/passport|(?:proof of )?identification|\bid(?: card)?\b|documents?|证件|身份证|护照/i.test(text)){
+    return response('入住请到一楼前台现场核验，'+config.checkin+' 起办理。请勿在线发送任何证件照片、号码或个人资料。','Check-in begins at '+config.checkin+' at ground-floor reception. Present your travel document in person. Never send identity details, photos or numbers online.',true)
+  }
+  if(/^(?:hi|hello|hey|good (?:morning|afternoon|evening)|你好|您好|嗨)[!！,.。？?\s]*$/i.test(text))return response('您好，欢迎来到巴公房子！想了解早餐、交通，还是老楼的故事？','Welcome to Bagong House! Would you like breakfast details, directions or the story of the building?')
+  if(/^(?:thanks?(?: you)?|谢谢|感谢)[!！,.。\s]*$/i.test(text))return response('不客气，祝您住得愉快！','You’re very welcome. Enjoy your stay!')
+  if(/(?:room|suite|upgrade|booking|reservation).{0,35}(?:book|reserve|availab|guarantee|tonight|tomorrow|change|cancel|price|rate)|(?:guarantee|upgrade|availab|book|reserve).{0,28}(?:room|suite|reservation)|房态|有房|有空房|空房|订房|预订房间|订一间|江景房|套房.*(?:有|订|空)|升级房型|房型升级|取消预订/i.test(text))return response('这里无法查看实时房态或保证特定房型。请转前台说明入住日期和房型偏好，由前台核实余房和价格。','I can’t check live availability or guarantee a room type here. Send your dates and room preference to the front desk to confirm availability and rates.',true)
+  let hits=cards.filter(c=>c.re.test(text))
+  if(hits.some(c=>c.id==='luggage')&&/before check|after check|入住前|退房后/i.test(text))hits=hits.filter(c=>!['checkout','checkin','desk'].includes(c.id))
+  if(hits.some(c=>c.id==='airport'||c.id==='rail'))hits=hits.filter(c=>c.id!=='metro'&&(c.id!=='checkin'||/check[ -]?in|入住|拿房/i.test(text)))
+  if(hits.some(c=>c.id==='walk')&&/half an hour|30 min|半小时|30分钟/i.test(text))hits=hits.filter(c=>c.id!=='checkout')
+  if(hits.some(c=>c.id==='breakfast')&&!/dinner|lunch|晚餐|午餐/i.test(text))hits=hits.filter(c=>c.id!=='dining')
+  if(hits.some(c=>c.id==='food'||c.id==='river'||c.id==='metro'||c.id==='dining'))hits=hits.filter(c=>c.id!=='walk')
+  if(!hits.length)hits=shortFollowUp(text,history,cards)
+  if(hits[0]?.id==='checkout'&&hits.some(c=>c.id==='checkin'))hits.sort(c=>c.id==='checkin'?-1:0)
+  // Keep frequent single questions instant. Use semantic routing for compound plans or unfamiliar phrasing.
+  const complex=!hits.length||text.length>120||/layover|itinerary|plan (?:my|a)|catch .{0,8}(?:flight|train)|what if|能赶上|安排行程|怎么安排/i.test(text)
+  const ai=complex?await selectCards(env,cards,text,history):null
+  const matched=ai?.selected.length?ai:{selected:hits,handoff:!!ai?.handoff}
+  const timed=timing(text,matched.selected,config,lang)
+  const selected=matched?.selected.slice(0,3)||[]
+  const answer=[timed?.answer,...selected.map(card=>card[lang])].filter(Boolean).join('\n\n')||(lang==='zh'?'这项信息暂未确认，请转前台核实。':'I don’t have confirmed information on that. Please send your question to the front desk.')
+  const sources=[...new Set(selected.flatMap(c=>c.refs))].map(k=>{
+    const [zh,en,url]=sourcesById[k]
+    return {title:lang==='en'?en:zh,url}
+  })
+  const needsDesk=/late check|early check|book (?:a|me)|reserve|please (?:help|send)|can.t connect|not connect|shuttle|complain|emergency|提前入住|延迟退|预订|叫车|接送|连不上|投诉|紧急/i.test(text)
+  return {answer,sources,handoff:!selected.length||!!timed?.handoff||matched.handoff||needsDesk||selected.some(c=>c.desk),mode:ai?'ai':hits.length?'guide':'fallback'}
+}

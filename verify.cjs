@@ -1,0 +1,155 @@
+// Run with Node >=22.16. No production database, credentials or outbound traffic.
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+async function test(){
+  const {MemoryDB}=await import('./preview.mjs')
+  const {bundle}=await import('./build.mjs')
+  const source=bundle()
+  const app=(await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))).default
+  const env={DB:new MemoryDB(),DESK_KEY:crypto.randomUUID()}
+  const host='https://example.test'
+  const key=crypto.randomUUID(),other=crypto.randomUUID()
+  const query=async(auth,path,data,status=200,extra={})=>{
+    const headers={Authorization:'Bearer '+auth,'content-type':'application/json',...extra}
+    const r=await app.fetch(new Request(host+'/api/'+path,{headers,method:data?'POST':'GET',body:data&&JSON.stringify(data)}),env)
+    const result=await r.json()
+    assert.equal(r.status,status,path+' '+JSON.stringify(result).slice(0,150))
+    return result
+  }
+  for(const [path,status] of [['/',200],['/desk',200],['/desk/',200],['/server/index.js',404],['/.openai/hosting.json',404],['/__proto__',404]]){
+    const r=await app.fetch(new Request(host+path),env)
+    assert.equal(r.status,status,path)
+  }
+  if(fs.existsSync('src/hero.webp'))assert.deepEqual(Buffer.from(await (await app.fetch(new Request(host+'/hero.webp'),env)).arrayBuffer()),fs.readFileSync('src/hero.webp'))
+  const guest=await query(key,'guest')
+  const second=await query(other,'guest')
+  assert.notEqual(guest.code,second.code)
+  const desk=guest.code
+  assert.equal((await query(key,'guest')).code,desk)
+  await query(key,'desk',undefined,401)
+  await query(desk,'guest',undefined,401)
+  await query('WHATEVER','desk',undefined,401)
+  await query(key,'guest/ask',{text:'hello',lang:'en'},403,{origin:'https://elsewhere.test'})
+  await query(key,'guest/ask',{text:'hello',lang:'en'},415,{'content-type':'multipart/form-data'})
+  console.log('PASS · static asset fidelity, server privacy, auth and origin')
+  const ask=(text,lang='en',history=[])=>query(key,'guest/ask',{text,lang,history})
+  const questions=[
+    ['When can I check in and out?',/14:00[\s\S]*12:00/],
+    ['Do you offer late check-out until 4pm?',/fee/],
+    ['Could I get my keys at 9 am?',/before regular/],
+    ['Where and when is breakfast served?',/Ground floor restaurant.*07:00/],
+    ['I am arriving after midnight. Is reception open?',/overnight/],
+    ['How do I get online?',/Welcome1910/],
+    ['Is it possible to leave my suitcase after checking out?',/claim ticket/],
+    ['Are there any vegetarian breakfast options?',/ingredients/],
+    ['What time does the gym close?',/24-hour/],
+    ['How can I get to the airport by subway?',/Line 2/],
+    ['Closest metro stop?',/Dazhi/],
+    ['How do I get to Hankou Railway Station?',/different/],
+    ['What should I show my driver?',/洞庭街73号/],
+    ['Where can I go for a walk nearby?',/Lihuangpi/],
+    ['What local food should I try?',/doupi/],
+    ['Where can I stroll by the river?',/Wharf/],
+    ['Who built Bagong House?',/Banov brothers/],
+    ['When did Bagong House open as a hotel?',/5 December 2024/],
+    ['How was the red brickwork restored?',/560,000/],
+    ['What architectural details should I look for?',/triangular/],
+    ['Can I book a river-view suite for tomorrow?',/availability/],
+    ['My air conditioner is broken.',/Maintenance/],
+    ['Can I have another towel?',/Room supplies/],
+    ['What documents do I need at check-in?',/in person/]
+  ]
+  for(const [q,expected] of questions){
+    const r=await ask(q)
+    assert.match(r.answer,expected,q)
+    if(/House|brickwork|architectural/.test(q))assert(r.sources.some(s=>s.url.startsWith('https://www.wuhan.gov.cn/')))
+    if(/driver/.test(q))assert.doesNotMatch(r.answer,/Wharf/)
+  }
+  assert.match((await ask('九点半能吃上早餐吗？','zh')).answer,/时段内/)
+  assert.match((await ask('早上十一点能拿房吗？','zh')).answer,/早/)
+  assert.match((await ask('What about 10:20?', 'en',[{role:'user',text:'Where is breakfast?'}])).answer,/after the end/)
+  assert.equal((await ask('Unconfirmed fictional event details?')).handoff,true)
+  console.log('PASS · '+questions.length+' English question assertions, citations, Chinese times and follow-up')
+  await query(env.DESK_KEY,'desk/config',{...guest.config,checkout:'11:00'})
+  assert.equal((await query(other,'guest')).config.checkout,'11:00')
+  await query(desk,'desk/config',{...guest.config,breakfast:'06:45–09:15',placeEn:'Orchid Café',noticeEn:'Doors close at 11.'})
+  assert.match((await ask('Can I have breakfast at 9:20 am?')).answer,/after the end[\s\S]*Orchid Café/)
+  assert.equal((await query(other,'guest')).config.breakfast,guest.config.breakfast)
+  await query(key,'guest/config',guest.config,400)
+  console.log('PASS · global and paired guide isolation with dynamic cutoff')
+  for(const text of ['护照号：E 123 456 78','ＰＡＳＳＰＯＲＴ ＮＯ：ＡＢ１２３４５６７','passport: XY-1234','12345678901234567X','A1 23 4567 89','data:image/jpeg;base64,xxxx']){
+    await query(key,'guest/ticket',{kind:'other',text},422)
+    await query(key,'guest/ask',{lang:'zh',text},422)
+  }
+  await query(key,'guest/ask',{text:'Hello',lang:'en',history:[{role:'user',text:'ID number 1234567'}]},422)
+  await query(desk,'desk/config',{...guest.config,notice:'请上传护照'},422)
+  assert.equal((await query(desk,'desk')).tickets.length,0)
+  console.log('PASS · document refusal before persistence, attachments and history')
+  const first=await query(key,'guest/ticket',{room:'3A',kind:'supplies',text:'Would you bring three small towels and a spare umbrella, please?'})
+  const ticketId=first.ticket.id
+  const request=(id,role,action,data={},status=200)=>query(id,role+'/'+action,{ticketId,...data},status)
+  assert.match(first.message.zh,/三条小毛巾.*一把备用的雨伞/)
+  assert.equal((await query(desk,'desk')).tickets[0].unread,1)
+  assert.equal((await query(env.DESK_KEY,'desk')).tickets.length,1)
+  assert.equal((await query(second.code,'desk')).tickets.length,0)
+  assert.equal((await query(other,'guest')).messages.length,0)
+  await request(second.code,'desk','status',{status:'done'},404)
+  await request(other,'guest','message',{text:'hello'},404)
+  await request(other,'guest','read',{},404)
+  await request(key,'guest','status',{status:'done'},404)
+  await request(key,'guest','rate',{rating:5},409)
+  await request(desk,'desk','read')
+  assert.equal((await query(key,'guest')).messages[0].read,true)
+  await request(desk,'desk','status',{status:'working'})
+  await request(desk,'desk','message',{text:'Please send me your passport'},422)
+  const replies=[
+    ['好的，我们十五分钟内送到。',/within 15 minutes/],
+    ['预计二十分钟后送到。',/about 20 minutes/],
+    ['我们半小时后送到',/in 30 minutes/],
+    ['请送两把雨伞',/2 umbrellas/],
+    ['已收到您的请求，我们会尽快处理。',/received your request/],
+    ['请问您的房间号是多少？',/your room number/],
+    ['已送达，祝您入住愉快！',/Delivered/]
+  ]
+  for(const [text,expect] of replies)assert.match((await request(desk,'desk','message',{text})).message.en,expect)
+  const msg=async text=>(await request(key,'guest','message',{text})).message
+  assert.match((await msg('Please do not send two pillows.')).zh,/不要送两/)
+  assert.match((await msg('Could I have two bottles of water after 8 pm?')).zh,/8 pm之后.*两瓶水/)
+  const untranslated=await msg('Please bring three towels, but only if the light is off.')
+  assert.equal(untranslated.zh,'')
+  await request(second.code,'desk','translate',{messageId:untranslated.id},404)
+  await request(desk,'desk','translate',{messageId:untranslated.id},503)
+  await request(desk,'desk','status',{status:'done'})
+  await request(key,'guest','rate',{rating:0},400)
+  await request(key,'guest','rate',{rating:5,comment:'Very helpful!'})
+  assert.equal((await query(desk,'desk')).tickets[0].rating,5)
+  await msg('Thank you')
+  assert.equal((await query(desk,'desk')).tickets[0].status,'open')
+  assert.equal((await query(desk,'desk')).tickets[0].rating,null)
+  console.log('PASS · cross-device requests, dual-language phrases, unread, ratings, reopening and privacy')
+  const realFetch=global.fetch
+  try{
+    env.SAIG_KEY=crypto.randomUUID()
+    let retries=0
+    global.fetch=async function(url,args){
+      assert.equal(url,'https://llm.markyin.com/v1/chat/completions')
+      const body=JSON.parse(args.body)
+      assert.equal(body.model,'qwen4-max')
+      if(++retries===1)return new Response(null,{status:429})
+      const data=body.messages[0].content.includes('Translate')?{translation:'请在灯关着的情况下送三条毛巾。'}:{ids:['history','made-up-topic'],desk:false}
+      return Response.json({choices:[{finish_reason:'stop',message:{content:JSON.stringify(data)}}]})
+    }
+    const translated=await request(key,'guest','translate',{messageId:untranslated.id})
+    assert.equal(retries,2)
+    assert.match(translated.message.zh,/三条毛巾/)
+    assert.equal(translated.message.text,untranslated.text)
+    const result=await ask('How did these apartments come into being?')
+    assert.equal(result.mode,'ai')
+    assert.match(result.answer,/1910/)
+    assert.equal(result.sources.length,1)
+    await query(key,'guest/ask',{text:'passport number ZX1234567',lang:'en'},422)
+    assert.equal(retries,3)
+    console.log('PASS · simulated provider 429, retry, translation, grounded routing and ID refusal before model')
+  }finally{global.fetch=realFetch;env.DB.close()}
+}
+test().catch(err=>{console.error(err.message,err.stack.split('\n').filter(s=>s.includes('verify.cjs')).join('\n'));process.exitCode=1})
