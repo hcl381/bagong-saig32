@@ -58,7 +58,7 @@ function guide(config){
   add('roomKey','Lost or faulty room key, locked out, door lock',/key[ -]?card|locked out|lock(?:ed)? myself out|(?:lost|misplaced|forgot|left|replacement|spare|another|extra|replace).{0,25}\bkeys?\b|(?:room )?key.{0,20}(?:gone|lost|missing|doesn|won.t|not work|fail|stolen)|(?:can.t|cannot|unable to).{0,15}(?:open|unlock|enter|get into).{0,15}(?:door|room)|(?:door|lock).{0,15}(?:won.t|broken|stuck|jammed|not open|not work|doesn)|(?:room|door) lock|门锁|房卡|门卡|钥匙|被锁|锁在门外|门打不开|打不开.{0,4}门|开不了门|进不了房|刷不开/i,
     '房卡失灵、遗失或被锁在门外，请到一楼大堂前台现场核验后处理。遗失时请先让前台停用旧卡，再确认补卡安排。如果门锁卡住，请勿强行开门，可转前台请人检查。',
     'If your key is missing or won’t open the door, visit reception in the ground-floor lobby for an in-person check. Ask staff to deactivate a lost card and arrange a replacement. If the lock is stuck, don’t force it. Contact the desk for help.',[],true)
-  add('checkin','Arrival time and process, early or late arrival',/check[\s-]*(?:ing\s*)?in|check in|arriv(?:e|ing|al)|early access|get (?:the |my )?keys|access (?:my|our|the) room|get (?:into|to) (?:my|our|the) room|(?:room|keys?) ready|after midnight|late at night|reach (?:your |the )?hotel (?:at|after|late)|get (?:there|in|to the hotel) (?:at|after|late)|late arrival|late night arrival|入住|拿房|几点能住|就到|到达|办理入|抵达|提前到|晚到|到店|夜里到|(?:半夜|深夜|晚上|傍晚|凌晨).{0,10}(?:到|抵达)|才能到|才到/i,
+  add('checkin','Arrival time and process, early or late arrival',/check[\s-]*(?:ing\s*)?in|check in|check (?:us|me|them) in|lands? (?:at|around|after) (?:midnight|night|\d)|arriv(?:e|ing|al)|early access|get (?:the |my )?keys|access (?:my|our|the) room|get (?:into|to) (?:my|our|the) room|(?:room|keys?) ready|after midnight|late at night|reach (?:your |the )?hotel (?:at|after|late)|get (?:there|in|to the hotel) (?:at|after|late)|late arrival|late night arrival|入住|拿房|几点能住|就到|到达|办理入|抵达|提前到|晚到|到店|夜里到|(?:半夜|深夜|晚上|傍晚|凌晨).{0,10}(?:到|抵达)|才能到|才到/i,
     '入住从 '+c.checkin+' 开始，请到一楼大堂前台报预订信息并领取房卡。提前或深夜到店，请先联系前台确认。',
     'Check-in starts at '+c.checkin+'. Have your booking ready at the ground-floor reception desk to collect your key. For an early or late arrival, contact the desk in advance.')
   add('luggage','Bag storage before arrival or after departure',/luggage|baggage|suitcase|(?:store|keep|leave|hold|drop).{0,20}\bbags?\b|left luggage|行李|寄存|存包/i,
@@ -100,7 +100,7 @@ function guide(config){
   add('name','Who was Bagong, origin of the Chinese name',/巴公.{0,20}(?:指谁|指的是|是谁|什么人|哪位|什么意思|名字|得名|含义|称呼|几个人|哪个人)|(?:谁是|为何叫|为什么叫|什么叫).{0,4}巴公|who (?:is|was|were) (?:the )?bagong|what does (?:the name )?bagong mean|name bagong/i,
     '“巴公”是当时人们对俄国茶商巴诺夫兄弟的称呼。兄弟二人于 1910 年在汉口建成这座高等公寓，因而有了“巴公房子”这个名字。',
     '“Bagong” was the local name for the Banov brothers, two Russian tea merchants. They built this upscale apartment house in Hankou in 1910, giving Bagong House its name.',['open'])
-  add('history','Origins, age, original residents and name',/always (?:been )?a hotel|open(?:ed)? (?:its doors |to guests|to the public)|history|story|origins?|how old|why (?:is it|the name)|named|called|built|build\b|completed|completion|dates? (?:from|back)|began|what was (?:it|this|the building)|founded|who made|construct(?:ed|ion)|originally|used to be|banov brothers|tea merchant|what is bagong|tell me about (?:bagong|this building)|历史|故事|最早.{0,15}(?:做|干|用途|用来|用的)|最初用途|原先.{0,10}(?:用|做)|建成|建于|建造|建的|始建|最初|来历|由来|得名|多[少久]年|谁.*建|什么时[候间].*建|哪年|巴诺夫|茶商|原来|前身|介绍.*巴公|1910年/i,
+  add('history','Origins, age, original residents and name',/always (?:been )?a hotel|open(?:ed)? (?:its doors |to guests|to the public)|history|story|origins?|how old|why (?:is it|the name)|named|called|built|build\b|completed|completion|dates? (?:from|back)|began|what was (?:it|this|the building)|founded|who made|construct(?:ed|ion)|originally|used to be|banov brothers|tea merchant|russian merchants?|merchants? behind|who (?:was|were) behind|俄国商人|俄国茶商|what is bagong|tell me about (?:bagong|this building)|历史|故事|最早.{0,15}(?:做|干|用途|用来|用的)|最初用途|原先.{0,10}(?:用|做)|建成|建于|建造|建的|始建|最初|来历|由来|得名|多[少久]年|谁.*建|什么时[候间].*建|哪年|巴诺夫|茶商|原来|前身|介绍.*巴公|1910年/i,
     '1910 年，俄国茶商巴诺夫兄弟在汉口建成了巴公房子。“巴公”是人们对他们的称呼。这栋楼最初是高等公寓，也留下了汉口作为中俄茶叶贸易港口的印记。2024 年 12 月 5 日，这里以武汉风貌巴公邸酒店的身份开门迎客。',
     'The Banov brothers, Russian tea merchants known locally as “Bagong”, built this upscale apartment house in 1910. It recalls Hankou’s role in the tea trade between China and Russia. After restoration it opened as Hotel Banov Townscape Wuhan on 5 December 2024.',['open'])
   add('hotel','Opening date and number of hotel rooms',/open(?:ed|ing)?.{0,18}(?:as a |the )?hotel|(?:hotel|bagong house).{0,12}open(?:ed| as)|when did (?:the )?hotel open|bec(?:ome|ame) a hotel|turn(?:ed)? into a hotel|how many (?:guest ?)?rooms|变成酒店|改成酒店|开业|客房.*多少|多少间|几间房/i,
@@ -169,7 +169,7 @@ function guide(config){
   add('supplies','Towels, bottled water, chargers, toiletries, extra bedding',/towels?|toothbrush|soap|shampoo|bottl(?:ed|es? of) water|pillows?|blankets?|slippers?|charger|adapter|toiletries|razors?|toothpaste|shower caps?|bathrobes?|tissues?|toilet (?:rolls?|paper)|hair ?dryer|kettle|umbrellas?|hangers?|bedding|duvet|毛巾|衣架|雨伞|毯子|浴巾|瓶装水|矿泉水|牙刷|枕头|被子|拖鞋|充电器|转换头|洗漱|剃须刀|梳子|吹风机|电水壶|热水壶|牙膏|洗发水|沐浴露|纸巾|卫生纸|浴袍/i,
     '转前台后请选择「补充用品」，写明物品、数量和方便接收的时间。前台会回复确认是否有货及送达安排。',
     'Choose Room supplies when you send this to the desk. Include the items, quantity and a convenient time. The desk can confirm availability and delivery.',[],true)
-  add('repair','Maintenance, temperature, noise and outages',/freezing|radiator|rattling|broken|not working|doesn.t work|no hot water|leaking|air.?con|\ba\/?c\b|too (?:hot|cold)|noisy|noise|repair|maintenance|坏了|空调|噪音|太吵|没热水|漏水|报修|不工作|故障/i,
+  add('repair','Maintenance, temperature, noise and outages',/drip(?:s|ping)?\b|leak|faucet|shower ?head|shower.{0,20}(?:broken|drip|leak|won.t|not|cold|pressure)|toilet (?:is|keeps|won.t|doesn.t|blocked|clogged)|clogged|blocked drain|fix (?:it|the|my|our)|滴水|花洒|水龙头|马桶.{0,4}(?:堵|坏|漏)|堵了|维修|修理|来修|修一下|freezing|radiator|rattling|broken|not working|doesn.t work|no hot water|leaking|air.?con|\ba\/?c\b|too (?:hot|cold)|noisy|noise|repair|maintenance|坏了|空调|噪音|太吵|没热水|漏水|报修|不工作|故障/i,
     '请转前台并选择「设施报修」，写明出现问题的位置、情况和方便上门的时间。紧急情况请直接拨房内电话 '+c.phone+' 联系前台。',
     'Send a Maintenance request with the location, the problem and a time staff can visit. For urgent help, dial '+c.phone+' from your room.',[],true)
   add('quiet','Quiet hours, smoking',/smok|cigarette|vaping|quiet hours|吸烟|抽烟|禁烟|安静时段/i,
@@ -208,7 +208,7 @@ function timing(text,selected,config,lang){
   const result=(zh,en,handoff=false)=>({answer:lang==='zh'?zh:en,handoff})
   const id=selected.find(c=>['checkin','checkout','breakfast'].includes(c.id))?.id
   if(!id)return null
-  if(id==='checkin'&&/airport|flight|train|机场|火车|飞机|航班/i.test(text)){
+  if(id==='checkin'&&/airport|flight|train|机场|火车|飞机|航班/i.test(text)&&minute>=300&&minute<1320){
     return result('请以实际到达酒店的时间为准，路程和排队时间可能变化。','Allow time for the journey and any queues. What matters is when you reach the hotel.',true)
   }
   if(id==='breakfast'){
@@ -266,6 +266,7 @@ async function answerQuestion(env,config,text,lang,history){
   const omit=(...ids)=>{hits=hits.filter(c=>!ids.includes(c.id))}
   if(has('hairdryer'))omit('laundry','supplies','unsupported')
   if(has('iron'))omit('laundry','unsupported')
+  if(has('water')&&has('supplies')&&/towel|pillow|blanket|toothbrush|toothpaste|soap|shampoo|slipper|bathrobe|hanger|duvet|毛巾|浴巾|枕头|被子|毯子|牙刷|牙膏|拖鞋|浴袍|衣架/i.test(text))omit('water')
   if(has('water')){
     if(/no hot water|hot water.{0,16}(?:working|shower)|热水器|没热水|淋浴/i.test(text))omit('water')
     else omit('unsupported','supplies')
@@ -333,6 +334,7 @@ async function answerQuestion(env,config,text,lang,history){
     if(!/museum|exhibit|visit|展览|参观|展馆/i.test(text))omit('tea')
   }
   if(has('nightFood'))omit('food','walk','dining')
+  if(has('checkin')&&(has('airport')||has('fromAir'))&&!/how (?:do|can|should|to)|get (?:to|from|here)|metro|subway|bus|taxi|cab|transfer|怎么(?:去|到|走|来)|地铁|打车|出租车|公交/i.test(text))omit('airport','fromAir','transfer')
   if(has('fromAir'))omit('airport','address','metro')
   if(has('rail')&&/地铁|metro|subway/i.test(text)&&!byCar)omit('address')
   if(has('fromRail'))omit('rail','stationTaxi','address','metro')
@@ -342,9 +344,10 @@ async function answerQuestion(env,config,text,lang,history){
   if(has('fromAir')||has('fromRail'))if(!/check[ -]?in|入住|拿房/i.test(text))omit('checkin')
   if(hits.some(c=>c.id==='tower'))hits=hits.filter(c=>!['address','metro','walk'].includes(c.id))
   if(hits.some(c=>c.id==='luggage')&&/before check|after check|入住前|退房之?后/i.test(text))hits=hits.filter(c=>!['checkout','checkin','desk'].includes(c.id))
-  if(hits.some(c=>c.id==='airport'||c.id==='rail'))hits=hits.filter(c=>c.id!=='metro'&&(c.id!=='checkin'||/check[ -]?in|入住|拿房/i.test(text)))
+  if(hits.some(c=>c.id==='airport'||c.id==='rail'))hits=hits.filter(c=>c.id!=='metro'&&(c.id!=='checkin'||/check[ -]?in|check (?:us|me|them) in|入住|拿房/i.test(text)))
   if(hits.some(c=>c.id==='walk')&&/half an hour|30 min|半小时|30分钟/i.test(text))hits=hits.filter(c=>c.id!=='checkout')
   if(hits.some(c=>c.id==='breakfast')&&!/dinner|lunch|晚餐|午餐/i.test(text))hits=hits.filter(c=>c.id!=='dining')
+  if(has('walk')&&has('dining')&&/(?:before|after) (?:dinner|lunch|supper)|饭前|饭后|晚饭前|晚饭后|晚餐前|晚餐后/i.test(text)&&/walk|stroll|wander|散步|走走|逛/i.test(text))omit('dining')
   if(hits.some(c=>c.id==='food'||c.id==='river'||c.id==='metro'||c.id==='dining'))hits=hits.filter(c=>c.id!=='walk')
   if(!hits.length)hits=shortFollowUp(text,history,cards)
   if(hits[0]?.id==='checkout'&&hits.some(c=>c.id==='checkin'))hits.sort(c=>c.id==='checkin'?-1:0)
@@ -357,6 +360,7 @@ async function answerQuestion(env,config,text,lang,history){
   const selected=matched?.selected.slice(0,3)||[]
   const unknownFloor=selected.some(c=>c.id==='fitness')&&/floor|where|几楼|哪层|在哪/i.test(text)
   const floorNote=unknownFloor?(lang==='zh'?'须知未注明楼层，请让前台指路。':'The guide doesn’t specify the floor. Please ask reception for directions.'):null
+  const buffetNote=selected.some(c=>c.id==='breakfast')&&/buffet|自助/i.test(text)?(lang==='zh'?'须知未注明早餐是否为自助形式，可向前台或餐厅确认。':'The guide doesn’t say whether breakfast is a buffet. Reception can confirm.'):null
   const ageQuestion=selected.some(c=>c.id==='history')&&/how old|age of|几年|多少年|多大|多久了/i.test(text)
   const year=new Date().getUTCFullYear()
   const age=ageQuestion?(lang==='zh'?'按建成年份估算，到 '+year+' 年楼龄约 '+(year-1910)+' 年。':'As of '+year+', the building is about '+(year-1910)+' years old.'):null
@@ -368,7 +372,7 @@ async function answerQuestion(env,config,text,lang,history){
     transit.zh+=' 江汉路站可选 C 口，出站后用地图导航到酒店。出口开放情况以车站公告为准。'
     transit.en+=' Exit C at Jianghan Road is one option. Follow station signs for current access, then use walking directions to the hotel.'
   }
-  const answer=[timed?.answer,floorNote,age,...details.map(card=>card[lang])].filter(Boolean).join('\n\n')||(lang==='zh'?'这项信息暂未确认，请转前台核实。':'I don’t have confirmed information on that. Please send your question to the front desk.')
+  const answer=[timed?.answer,floorNote,buffetNote,age,...details.map(card=>card[lang])].filter(Boolean).join('\n\n')||(lang==='zh'?'这项信息暂未确认，请转前台核实。':'I don’t have confirmed information on that. Please send your question to the front desk.')
   const sources=[...new Set(selected.flatMap(c=>c.refs))].map(k=>{
     const [zh,en,url]=sourcesById[k]
     return {title:lang==='en'?en:zh,url}
