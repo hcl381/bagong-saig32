@@ -37,7 +37,7 @@ async function test(){
     ['When can I check in and out?',/14:00[\s\S]*12:00/],
     ['Do you offer late check-out until 4pm?',/fee/],
     ['Could I get my keys at 9 am?',/before regular/],
-    ['Where and when is breakfast served?',/Ground floor restaurant.*07:00/],
+    ['Where and when is breakfast served?',/the ground-floor restaurant.*07:00/],
     ['I am arriving after midnight. Is reception open?',/overnight/],
     ['How do I get online?',/Welcome1910/],
     ['Is it possible to leave my suitcase after checking out?',/claim ticket/],
@@ -68,6 +68,12 @@ async function test(){
   assert.match((await ask('九点半能吃上早餐吗？','zh')).answer,/时段内/)
   assert.match((await ask('早上十一点能拿房吗？','zh')).answer,/早/)
   assert.match((await ask('What about 10:20?', 'en',[{role:'user',text:'Where is breakfast?'}])).answer,/after the end/)
+  const previous=['When is breakfast?','What about 08:15?','What about 08:45?'].flatMap(text=>[{role:'user',text},{role:'assistant',text:'Guide'}])
+  assert.match((await ask('And at 11:20?', 'en',previous)).answer,/after the end/)
+  assert.match((await ask('那十一点呢？','zh',previous)).answer,/早餐结束时间/)
+  assert.match((await ask('Is breakfast included in my room rate?')).answer,/booking confirmation/)
+  assert.match((await ask('What about the airport shuttle?')).answer,/does not confirm an airport shuttle/)
+  assert.match((await ask('Can my room be cleaned tomorrow at 9am?')).answer,/Housekeeping/)
   assert.equal((await ask('Unconfirmed fictional event details?')).handoff,true)
   console.log('PASS · '+questions.length+' English question assertions, citations, Chinese times and follow-up')
   await query(env.DESK_KEY,'desk/config',{...guest.config,checkout:'11:00'})
@@ -77,7 +83,7 @@ async function test(){
   assert.equal((await query(other,'guest')).config.breakfast,guest.config.breakfast)
   await query(key,'guest/config',guest.config,400)
   console.log('PASS · global and paired guide isolation with dynamic cutoff')
-  for(const text of ['护照号：E 123 456 78','ＰＡＳＳＰＯＲＴ ＮＯ：ＡＢ１２３４５６７','passport: XY-1234','12345678901234567X','A1 23 4567 89','data:image/jpeg;base64,xxxx']){
+  for(const text of ['My passport number is DEMO9XZ0L','护照号是XX12XY','护照照片 https://example.test/sample','护照号：E 123 456 78','ＰＡＳＳＰＯＲＴ ＮＯ：ＡＢ１２３４５６７','passport: XY-1234','12345678901234567X','A1 23 4567 89','data:image/jpeg;base64,xxxx']){
     await query(key,'guest/ticket',{kind:'other',text},422)
     await query(key,'guest/ask',{lang:'zh',text},422)
   }
@@ -85,7 +91,13 @@ async function test(){
   await query(desk,'desk/config',{...guest.config,notice:'请上传护照'},422)
   assert.equal((await query(desk,'desk')).tickets.length,0)
   console.log('PASS · document refusal before persistence, attachments and history')
-  const first=await query(key,'guest/ticket',{room:'3A',kind:'supplies',text:'Would you bring three small towels and a spare umbrella, please?'})
+  const newTicket={room:'3A',kind:'supplies',text:'Would you bring three small towels and a spare umbrella, please?',requestId:crypto.randomUUID()}
+  const [first,again]=await Promise.all([query(key,'guest/ticket',newTicket),query(key,'guest/ticket',newTicket)])
+  assert.equal(first.ticket.id,again.ticket.id)
+  assert.equal(first.message.id,again.message.id)
+  await query(key,'guest/ticket',{...newTicket,text:'Thank you'},409)
+  assert.equal((await query(key,'guest')).tickets.length,1)
+  assert.equal((await query(key,'guest')).messages.length,1)
   const ticketId=first.ticket.id
   const request=(id,role,action,data={},status=200)=>query(id,role+'/'+action,{ticketId,...data},status)
   assert.match(first.message.zh,/三条小毛巾.*一把备用的雨伞/)
@@ -102,6 +114,17 @@ async function test(){
   assert.equal((await query(key,'guest')).messages[0].read,true)
   await request(desk,'desk','status',{status:'working'})
   await request(desk,'desk','message',{text:'Please send me your passport'},422)
+  const write={text:'Thank you',requestId:crypto.randomUUID()}
+  for(const [id,role] of [[key,'guest'],[desk,'desk']]){
+    const sent=await request(id,role,'message',write)
+    const retried=await request(id,role,'message',write)
+    assert.equal(sent.message.id,retried.message.id)
+    assert.equal(sent.message.from,role)
+  }
+  assert.equal((await query(key,'guest')).messages.length,3)
+  const separate=await query(other,'guest/ticket',newTicket)
+  assert.notEqual(first.ticket.id,separate.ticket.id)
+  console.log('PASS · concurrent create retry, guest/desk message replay, different payload and scope')
   const replies=[
     ['好的，我们十五分钟内送到。',/within 15 minutes/],
     ['预计二十分钟后送到。',/about 20 minutes/],

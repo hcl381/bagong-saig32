@@ -215,7 +215,7 @@ export function openExplore(page, language, ask, minutes) {
     window.removeEventListener('popstate',removeGuide)
     dialog.close()
     dialog.remove()
-    if (question) ask?.(question)
+    if (question) ask?.(question, t('zh','en'))
   }
   render()
   document.body.append(dialog)

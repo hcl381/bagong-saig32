@@ -1,4 +1,4 @@
-import {$,t,lang,switchLanguage,esc,api,sensitive,privacy,clock,ic,brand,langBtn,badge,countUnread,state,kinds,message,composer,ratingView,sheet,toast} from './client.js'
+import {$,t,lang,switchLanguage,esc,api,sendOnce,sensitive,privacy,clock,ic,brand,langBtn,badge,countUnread,state,kinds,message,composer,ratingView,sheet,toast} from './client.js'
 import {art,bell} from './art.js'
 const main = $('#main'), dock = $('#dock'), box = $('#sheet')
 let data = {tickets:[],messages:[]}, chat = JSON.parse(localStorage.getItem('bagong-chat') || '[]')
@@ -80,18 +80,29 @@ function conversation() {
 function replyLanguage(text) {
   if(/用英语|用英文|in English\b/i.test(text))return 'en'
   if(/用中文|in Chinese\b/i.test(text))return 'zh'
-  if(/[\u3400-\u9fff]/.test(text))return 'zh'
+  const rest=text.replace(/巴公房子|巴公饭店|武汉巴公|巴公|汉口火车站|武汉天河机场|黎黄陂路|江汉路|汉口江滩|武汉|汉口|武昌|汉阳/g,' ')
+  const chinese=rest.match(/[\u3400-\u9fff]/g)
+  if(chinese){
+    const english=rest.match(/[a-z]+/ig)||[]
+    if(english.length>=2 && /\b(?:how|where|when|what|is|are|can|could|will|would|please|does|do|which|who|why)\b/i.test(rest) && english.length>=chinese.length/2)return 'en'
+    return 'zh'
+  }
   if(/[a-z]{3}/i.test(text)&&!/^\s*(wi[ -]?fi|wlan|bagong)(\s|[?！!？.])*$/i.test(text))return 'en'
-  return lang
+  return /[\u3400-\u9fff]/.test(text)?'zh':lang
 }
 async function ask(text) {
   text = text.trim()
-  if(!text || pending) return
+  if(!text)return
+  if(pending){
+    toast(t('正在处理上一条问题，请稍后再问。','Just finishing your previous question. Please try again in a moment.'))
+    nav('chat')
+    return
+  }
   if(sensitive(text))return toast(privacy())
   if (text.length>500) return toast(t('问题请控制在 500 字内。','Please keep your question under 500 characters.'))
   hide()
   drafts.ask=''
-  const history = chat.slice(-6).map(({role,text})=>({role,text}))
+  const history = chat.slice(-6).filter(item=>!sensitive(item.text)).map(({role,text})=>({role,text}))
   chat.push({role:'user',text})
   pending=true
   if(page()!=='chat') location.hash='chat'
@@ -103,7 +114,7 @@ async function ask(text) {
     localStorage.setItem('bagong-chat',JSON.stringify(chat))
   }catch(err){
     chat.pop()
-    drafts.ask=text
+    if(!drafts.ask)drafts.ask=text
     toast(err.message)
   }finally{
     pending=false
@@ -211,14 +222,14 @@ async function refresh() {
     data=next
     header()
     if(box.open)ticketList()
-    if(current() && !previous) render()
+    if(!['home','chat'].includes(page())&&!previous)render()
     else if(current()){
       const nearEnd = document.documentElement.scrollHeight-window.innerHeight-window.scrollY<100
       ticketBody()
       if(nearEnd)scrollEnd()
     }
   }catch{
-    if(!offline){offline=true;bottom()}
+    if(id===refreshing&&!offline){offline=true;bottom()}
   }
 }
 document.addEventListener('input',e=>{
@@ -242,31 +253,44 @@ document.addEventListener('submit',async e=>{
   button.innerHTML='<span class="spin"></span>'
   try{
     if(form.id==='request'){
-      const result=await api('guest/ticket',fields)
-      hide()
-      drafts.ask=''
-      data.tickets.unshift(result.ticket)
-      data.messages.push(result.message)
-      nav(result.ticket.id)
+      const result=await sendOnce('guest/ticket',fields)
+      if(!data.tickets.some(o=>o.id===result.ticket.id))data.tickets.unshift(result.ticket)
+      if(!data.messages.some(m=>m.id===result.message.id))data.messages.push(result.message)
+      if(box.open && form.isConnected && where===page()){
+        hide()
+        drafts.ask=''
+        nav(result.ticket.id)
+      }else if(box.open)ticketList()
       toast(t('已发给演示前台','Sent to the demo desk.'))
     } else {
       if(form.id==='rate'){
         const result=await api('guest/rate',{...fields,rating:Number(fields.rating),ticketId:where})
         if(current()?.id===where)Object.assign(current(),result.ticket)
-        hide()
+        if(form.isConnected)hide()
         toast(t('感谢您的评价','Thank you for your feedback.'))
       }else {
-        const result=await api('guest/message',{...fields,ticketId:where})
+        const result=await sendOnce('guest/message',{...fields,ticketId:where})
         if(!data.messages.some(m=>m.id===result.message.id))data.messages.push(result.message)
-        drafts[where]=''
-        form.reset()
-        form.querySelector('textarea').value=''
+        if(drafts[where]===fields.text){
+          drafts[where]=''
+          if(page()===where && $('#reply textarea')){
+            $('#reply textarea').value=''
+            $('#reply textarea').rows=1
+          }
+        }
       }
       if(where===page()){ticketBody();scrollEnd()}
     }
     refresh()
   }catch(err){toast(err.message)}
-  finally {posting=button.disabled=false;button.innerHTML=label;form.querySelectorAll('textarea,input,select').forEach(f=>f.disabled=false);if($('#reply button'))$('#reply button').disabled=false}
+  finally {
+    posting=button.disabled=false
+    button.innerHTML=label
+    form.querySelectorAll('textarea,input,select').forEach(f=>f.disabled=false)
+    const reply=$('#reply button')
+    if(reply){reply.disabled=false;reply.innerHTML=ic('up',23)}
+    if($('#request button'))$('#request button').disabled=false
+  }
 })
 document.addEventListener('click',async e=>{
   const el=e.target.closest('[data-act],[data-ask],[data-page],[data-tool]')
@@ -277,7 +301,10 @@ document.addEventListener('click',async e=>{
   if(tool){
     try{
       const {openExplore}=await import('./explore.js')
-      openExplore(tool,lang,ask,Number(minutes)||undefined)
+      openExplore(tool,lang,(text,fromLanguage)=>{
+        if(fromLanguage&&fromLanguage!==lang)switchLanguage()
+        ask(text)
+      },Number(minutes)||undefined)
     }catch(err){console.error(err);toast(t('暂时无法打开，请稍后再试。','Unable to open. Please try again.'))}
     return
   }

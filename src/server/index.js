@@ -83,6 +83,22 @@ async function snapshot(db,{role,owner,admin,code}){
   const tickets=ts.results.map(t=>({...t,unread:unread.get(t.id)||0}))
   return {code,admin,config:unpack(cfg.results[0]),tickets,messages}
 }
+// Scope the retry key to the caller and action. Only a successful atomic write
+// reserves the id, so an interrupted request may be safely submitted again.
+async function messageIdFor(user,action,requestId){
+  if(!requestId)return crypto.randomUUID()
+  const h=await digest([user.owner,user.role,action,requestId.toLowerCase()].join('/'))
+  return [h.slice(0,8),h.slice(8,12),'4'+h.slice(13,16),'a'+h.slice(17,20),h.slice(20,32)].join('-')
+}
+async function previousWrite(db,mid,data,create){
+  const prior=await db.prepare('SELECT * FROM msgs WHERE id=?').bind(mid).first()
+  if(!prior)return null
+  const ticket=await db.prepare('SELECT '+ticketFields+' FROM tickets WHERE id=?').bind(prior.ticketId).first()
+  check(prior.text===data.text.trim()&&(create?
+    ticket.kind===data.kind&&ticket.room===(data.room||'').trim():prior.ticketId===data.ticketId),
+    409,'Request already used. Please send your updated message separately.','原请求已保存。请单独发送修改后的消息。')
+  return {ticket,message:decodeMessage(prior)}
+}
 async function post(req,env,user,action,data){
   const db=env.DB,{role,owner,admin}=user
   const desk=role==='desk'
@@ -116,16 +132,29 @@ async function post(req,env,user,action,data){
       check(!room||/^[a-z0-9-]{1,12}$/i.test(room))
       check(['housekeeping','repair','supplies','other'].includes(data.kind))
     }
+    const mid=await messageIdFor(user,action,data.requestId)
+    if(data.requestId){
+      const replay=await previousWrite(db,mid,data,create)
+      if(replay)return replay
+    }
     const translation=await translateMessage(env,text)
-    const now=new Date().toISOString(),mid=crypto.randomUUID()
+    const now=new Date().toISOString()
     const task=create?db.prepare('INSERT INTO tickets (id,owner,number,room,kind,createdAt,updatedAt) VALUES(?,?,?,?,?,?,?)')
       .bind(id,owner,'BG-'+id.slice(0,6).toUpperCase(),room,data.kind,now,now)
       :db.prepare(desk?'UPDATE tickets SET updatedAt=? WHERE id=?':"UPDATE tickets SET updatedAt=?,status=CASE WHEN status='done' THEN 'open' ELSE status END,rating=NULL,comment='' WHERE id=?").bind(now,id)
     const message={id:mid,ticketId:id,from:role,text,...translation,createdAt:now,read:false}
     const insert=db.prepare('INSERT INTO msgs(id,ticketId,sender,text,zh,en,createdAt) VALUES(?,?,?,?,?,?,?)')
       .bind(mid,id,role,text,translation.zh,translation.en,now)
-    const result=await db.batch([task,insert,getTicket])
-    return {ticket:result[2].results[0],message}
+    try{
+      const result=await db.batch([task,insert,getTicket])
+      return {ticket:result[2].results[0],message}
+    }catch(error){
+      // Concurrent retries can both miss the earlier lookup. D1 rolls back
+      // the losing batch on the messages primary key before this read.
+      const replay=data.requestId&&await previousWrite(db,mid,data,create)
+      if(replay)return replay
+      throw error
+    }
   }
   const now=new Date().toISOString()
   if(action==='translate'){

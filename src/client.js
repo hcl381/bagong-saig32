@@ -15,11 +15,17 @@ export const clock = (iso,date=false) => new Date(iso).toLocaleString(t('zh-CN',
 export function sensitive(input){
   const normal=input.normalize('NFKC').replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g,'')
   const compact=normal.replace(/[\s.·_—–-]/g,'')
-  return /\d{9}|[a-z]{1,3}\d{7,9}|[a-z]\d{5,7}\([0-9a]\)|[a-z]\d{2}[a-z]\d{5}/i.test(compact) ||
+  const identity=/(?:证件|身份[證証证]|护照|護照|通行证|驾照|签证|passport|identification|identity\s*(?:card)?|\bid\b|visa|driv\w*\s+licen[cs]e)/i
+  if(identity.test(normal)){
+    if(/https?:\/\/|www\.|\.(?:jpg|jpeg|png|gif|webp|pdf|heic)|(?:照片|扫描件|复印件|影像|号码?)\s*(?:是|为|如下|在此|见|附)|(?:号码?|照片|扫描件)\s*[=:：#]|(?:number|no\.?|copy|scan|image|photo|details)\s*(?:is|are|below|here|[:=#])\s*\S/i.test(normal))return true
+    if(/(?:护照|護照|证件|身份证|签证|通行证)(?:号码?|信息)?\s*(?:是|为|如下)?\s*[a-z0-9-]{3,}|(?:passport|identity card|\bid\b|visa)\s*(?:no\.?|number|details|code|#)?\s*(?:is|are|=|:|#)?\s*[a-z0-9_-]{0,15}\d[a-z0-9_-]{0,15}\b/i.test(normal))return true
+    if(/(?:passport|identification|identity card|\bid\b|护照|证件|身份证).{0,40}(?:date of birth|surname|full name|nationality|issued|expiry|expires|出生日期|有效期|签发|姓名|国籍)\s*[:：=]/i.test(normal))return true
+  }
+  return /\b\d{2}[a-z]{2}\d{5}\b|\d{9}|[a-z]{1,3}\d{7,9}|[a-z]\d{5,7}\([0-9a]\)|[a-z]\d{2}[a-z]\d{5}/i.test(compact) ||
     /(?:证件|身份[証证]|护照|護照|通行证|驾照|签证|passport|identification|identity\s*(?:card)?|\bid\b|visa|driv\w*\s+licen[cs]e).{0,36}?(?:\d[\s.\-_A-Z]*){3}/is.test(normal) ||
     /(?:证件|身份证|护照|護照)(?:号码?|信息|照片|扫描件)?\s*[：:=#]\s*\S|(?:passport|id\s*card|identity\s*document)\s*(?:no\.?|number|#|details)?\s*[:=#]\s*\S|[PVI]<[A-Z]{3}|data:\s*\w+\/|base64,/i.test(normal)
 }
-export const privacy = () => t('请勿发送证件信息，请删去证件号码后再试。','Please remove any ID or passport numbers before sending.')
+export const privacy = () => t('请移除证件号码、照片或链接后再发送。','Please remove ID or passport details, images and links before sending.')
 export function guestKey(){
   let key = localStorage.getItem('bagong-guest')
   if (!key) {
@@ -45,11 +51,30 @@ export async function api(path,data,key = staff ? sessionStorage.getItem('bagong
   }
   return body
 }
+// Keep a receipt key across lost responses and tab reloads, without storing the message body.
+export async function sendOnce(path,fields){
+  const token=staff?sessionStorage.getItem('bagong-desk'):guestKey()
+  const body={...fields,text:fields.text.trim()}
+  const data=new TextEncoder().encode(JSON.stringify([token,path,body]))
+  const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',data))
+  const slot='bagong-pending-'+btoa(String.fromCharCode(...digest))
+  const requestId=sessionStorage.getItem(slot)||crypto.randomUUID()
+  sessionStorage.setItem(slot,requestId)
+  try {
+    const result=await api(path,{...body,requestId},token)
+    if(!result.message?.id||!result.ticket?.id)throw new Error()
+    sessionStorage.removeItem(slot)
+    return result
+  }catch(err){
+    if(err.status && err.status<500)throw err
+    throw new Error(t('未收到发送确认。保留原内容重试即可，也可在消息中查看。','Delivery unconfirmed. Retry with the same details or check your messages.'))
+  }
+}
 let toastTimer
 export function toast(msg) {
   clearTimeout(toastTimer)
   const el = $('#toast')
-  const host = $('dialog[open]') || document.body
+  const host = $('#sheet[open]') || document.body
   host.append(el)
   el.textContent = msg
   toastTimer = setTimeout(()=>el.textContent='',3800)
@@ -62,7 +87,7 @@ export function sheet(title,html) {
   if (!box.open) box.showModal()
   box.scrollTop = 0
 }
-$('#sheet').addEventListener('close',()=>{document.body.append($('#toast'));$('#toast').textContent=''})
+$('#sheet').addEventListener('close',()=>{if($('#sheet #toast')){document.body.append($('#toast'));$('#toast').textContent=''}})
 $('#sheet').addEventListener('click', e=>{
   const rect = $('#sheet').getBoundingClientRect()
   if (e.target.closest('[data-act="close"]') || (e.target === $('#sheet') && (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom))) $('#sheet').close()

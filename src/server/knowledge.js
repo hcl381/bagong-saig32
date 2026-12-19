@@ -16,12 +16,15 @@ function guide(config){
     cards.push({id,topic,re,zh,en,refs,desk})
   }
   const c=config
+  const breakfastPlace=c.placeEn==='Ground floor restaurant'?'the ground-floor restaurant':c.placeEn
+  const hours=c.breakfast.match(/^(\d{1,2}:\d{2})\s*[-~–—至到]\s*(\d{1,2}:\d{2})$/)
+  const servingTime=hours?'from '+hours[1]+' to '+hours[2]:c.breakfast
   add('wifi','Internet name and password',/wi[\s-]?fi|get online|go online|internet|wireless|password|network|wlan|ssid|无线|上网|网络|密码/i,
     '客房可免费上网。连接「'+c.wifi+'」，密码是 '+c.password+'。连接不上可请前台协助。',
     'Wi-Fi is free. Join “'+c.wifi+'” and enter the password “'+c.password+'”. If you have trouble connecting, the front desk can help.')
-  add('breakfast','Breakfast time, location and inclusion',/break\s*fast|morning meal|早[饭餐点]|早上.*吃|早上.*饭|过早/i,
+  add('breakfast','Breakfast time, location and inclusion',/break\s*fast|morning meal|buffet|eat before|morning food|早[饭餐点]|早上.*吃|早上.*饭|过早/i,
     '早餐在'+c.place+'供应，时间为 '+c.breakfast+'。是否含早请看预订确认单，前台可帮您核对。',
-    'Breakfast is served at '+c.placeEn+' from '+c.breakfast+'. Your booking confirmation shows whether it’s included. The front desk can check for you.')
+    'Breakfast is served in '+breakfastPlace+' '+servingTime+'. Your booking confirmation shows whether it’s included. The front desk can check for you.')
   add('checkout','Departure, late checkout, return keys',/check[ -]?in (?:and|&) (?:check[ -]?)?out|check[\s-]*(?:ing\s*)?out|checkout|leav(?:e|ing) (?:the|my|our) room|vacate|depart(?:ure)? time|extend (?:my|our) stay|out of (?:my|our|the) room|depart(?:ure)? day|(?:keep|hold|use) (?:my|our|the) room|stay (?:until|till|past|longer)|return (?:my|the) key|when (?:must|should|do) (?:i|we) leave|check out|退房|离店|延迟退|续住/i,
     '请在 '+c.checkout+' 前退房，把房卡交回大堂前台。想延迟退房或续住，请提前让前台确认房态和费用。',
     'Please check out by '+c.checkout+' and return your key at reception in the lobby. For a later departure or an extra night, ask the desk to confirm availability and any fee first.')
@@ -31,18 +34,24 @@ function guide(config){
   add('luggage','Bag storage before arrival or after departure',/luggage|baggage|suitcase|(?:store|keep|leave|hold|drop).{0,20}\bbags?\b|left luggage|行李|寄存|存包/i,
     '入住前或退房后可在一楼前台办理当日行李寄存。请保管好领取凭条，贵重物品随身携带，过夜存放需另行确认。',
     'You can leave bags at the ground-floor desk on the day you arrive or depart. Keep your claim ticket and take valuables with you. Ask first about overnight storage.')
-  add('address','Address, directions for taxi or car',/address|located|where (?:are you|is (?:the |this )?hotel)|driver|taxi|cab\b|didi|ride.?hail|directions|地址|酒店在哪|打车|出租车|网约车|导航/i,
+  add('address','Address, directions for taxi or car',/address|located|where (?:are you|is (?:the |this )?hotel)|driver|taxi|hotel name|name of (?:the |this )?hotel|酒店名称|酒店名|cab\b|didi|ride.?hail|directions|地址|酒店在哪|打车|出租车|网约车|导航/i,
     '酒店在武汉市江岸区洞庭街 73 号。打车可向司机出示「武汉风貌巴公邸酒店，洞庭街73号」，请按现场道路指引上下车。',
     'The hotel is at 73 Dongting Street, Jiang’an District, Wuhan. Show your driver “武汉风貌巴公邸酒店，江岸区洞庭街73号”. Follow local signs for the drop-off point.',['location'])
   add('metro','Nearest subway and walking distance',/metro|subway|underground|dazhi|public transit|public transport|地铁|大智路|交通/i,
     '大智路站可乘地铁 1、6 号线，A 口到酒店步行约 1 公里。江汉路站可乘 2、6 号线。请以当天导航和车站公告为准。',
     'Dazhi Road (大智路, Lines 1 and 6) is about a 1 km walk from Exit A. Jianghan Road (江汉路) serves Lines 2 and 6. Check the station signs for service changes.',['metro','location'])
+  add('transfer','Airport pickup, shuttle, ride arrangements',/shuttle|airport (?:pick.?up|drop.?off|transfer)|pick .{0,8}up at the airport|接送机|接机|送机|班车/i,
+    '须知未列接送机服务或班车时刻。请向前台确认当天车辆和费用，收到回复后再安排出行。',
+    'The guide does not confirm an airport shuttle or pickup service. Please ask the desk about transport and fees before relying on a transfer.',[],true)
   add('airport','Wuhan Tianhe Airport by metro in either direction',/airport|flight|tianhe|air port|机场|航班|飞机|接机|送机/i,
     '往返天河机场可在江汉路站乘地铁 2 号线，机场方向请选终点为天河机场的列车。江汉路站与酒店间可步行或打车。早晚班机请先查运营时间和路况。',
     'Metro Line 2 links Jianghan Road (江汉路) and Tianhe Airport (天河机场). For the airport, choose a train marked 天河机场. Walk or take a taxi between the hotel and Jianghan Road. Check service hours for early or late flights.',['airport','metro'])
   add('rail','Train stations, Hankou and Wuhan Railway Station',/rail(?:way|road)|train station|hankou station|wuhan station|high.speed train|火车站|高铁|武汉站|汉口站|武昌站/i,
     '汉口站和武汉站是两个不同的车站，请核对车票上的站名。汉口火车站和江汉路站之间可乘地铁 2 号线。往返武汉站可在洪山广场换乘 2、4 号线。行李较多可请前台协助叫车。',
     'Hankou and Wuhan Railway Stations are different. Use the station printed on your ticket. Line 2 runs between Jianghan Road and Hankou Railway Station (汉口站). For Wuhan Railway Station (武汉站), change between Lines 2 and 4 at Hongshan Square (洪山广场). With heavy bags, ask the desk for a taxi.',['rail','airport'])
+  add('stationTaxi','Taxi to a railway station',/(?:cab|taxi|didi).{0,25}(?:station|train)|(?:打车|叫车|出租车).{0,12}(?:站|火车)/i,
+    '请先核对车票上的车站名称，向司机出示准确的中文站名。前台可以协助叫车，出发前请查看实时路况。',
+    'Show your driver the exact station name printed on your ticket. Reception can help call a taxi. Allow time for traffic and station entry.',[],true)
   add('desk','Human service, reception contact, phone',/front desk|human|staff|reception|concierge|talk to|speak to|contact|phone number|operator|前台|人工|真人|联系|电话|客服/i,
     '演示须知中前台 24 小时值班。从房内电话拨 '+c.phone+'，或到一楼大堂前台。也可以在这里转前台，提交后可查看处理进度和回复。',
     'Our sample guide lists 24-hour reception. Dial '+c.phone+' from your room or visit reception in the ground-floor lobby. You can also send a request here and follow the replies in your inbox.',[],true)
@@ -61,6 +70,9 @@ function guide(config){
   add('tea','Tea Road, exhibition, visiting the heritage site',/tea (?:road|route|trade)|museum|exhibition|tour (?:inside|the building)|non.guests?|heritage site|文物|万里茶道|博物馆|展览|参观/i,
     '这里是中俄万里茶道的重要遗存，2021 年列为湖北省文物保护单位。开业报道提到大巴公一楼中庭的万里茶道展览馆，展出茶刀、天平等物件。请向前台确认当天开放和预约方式。',
     'Bagong House is part of the historic tea route between China and Russia. It received provincial heritage protection in 2021. The opening report describes a Tea Road exhibition with tea knives and scales by Big Bagong’s ground-floor courtyard. Ask reception about current access and reservations.',['open'])
+  add('tower','Yellow Crane Tower by metro',/yellow crane|黄鹤楼/i,
+    '去黄鹤楼可从江汉路乘地铁 2 号线，在积玉桥换乘 5 号线，至司门口黄鹤楼站下车。景区入口和开放时间请以现场公告为准。',
+    'For Yellow Crane Tower, take Line 2 from Jianghan Road to Jiyuqiao (积玉桥), then Line 5 to Simenkou Yellow Crane Tower (司门口黄鹤楼). Check entrance and opening signs on arrival.',['metro'])
   add('walk','Nearby sightseeing, walking routes, cafes, photography',/nearby|near (?:here|the hotel|us)|around (?:here|the hotel|us)|on foot|old buildings|spare.{0,10}(?:hour|minutes)|stroll|wand(?:er|ering)|go for a walk|走走|漫步|老街|游览|attractions?|sightsee|visit nearby|see (?:on foot|near)|(?:walk|stroll)(?:ing)? (?:route|tour|around|near)|go for a (?:walk|stroll)|explore|lihuangpi|coffee|caf[eé]|photograph|photos?|pictures?|things to do|周[边围]|附近|好玩|拍照|打卡|黎黄陂|咖啡|散步|逛逛|景点|游玩|步行路线/i,
     '从酒店转到黎黄陂路，沿街看老窗和拱门，在街边咖啡馆歇脚。约有半小时可原路返回，有一小时可绕到咸安坊看老里份。想逛商店可以去江汉路步行街。',
     'Start on Lihuangpi Road (黎黄陂路) for old façades and cafés. For a half-hour stroll, turn back along the same street. With an hour, add the lanes of Xian’an Fang (咸安坊). For shopping, head to Jianghan Road Pedestrian Street.',['walks'])
@@ -88,13 +100,13 @@ function guide(config){
   add('laundry','Laundry and ironing',/laundry|wash my clothes|dry.clean|ironing|洗衣|干洗|熨烫/i,
     '洗衣或熨烫可联系前台，说明衣物件数和希望取回的时间。费用和能否当天送回需先确认。',
     'For laundry or ironing, tell the desk how many items you have and when you need them back. Ask for the price and collection time before handing them over.',[],true)
-  add('clean','Room cleaning and linen',/housekeeping|clean(?:ing)? (?:my|the|our) room|room clean|change (?:my |the )?(?:sheets|linen)|打扫|清扫|换床单|客房清洁/i,
+  add('clean','Room cleaning and linen',/housekeeping|clean(?:ing)? (?:my|the|our) room|room (?:be |gets? |needs? )?clean|change (?:my |the )?(?:sheets|linen)|打扫|清扫|换床单|客房清洁/i,
     '可转前台选择「客房清洁」，写下适合打扫的时间。离开房间时请确认是否挂有“请勿打扰”牌。前台回复后再以约定时间为准。',
     'Send a Housekeeping request with a convenient time. Check the Do Not Disturb sign when you leave. The desk will reply to confirm the timing.',[],true)
-  add('supplies','Towels, bottled water, chargers, toiletries, extra bedding',/towels?|toothbrush|soap|shampoo|bottl(?:ed|es? of) water|pillows?|blankets?|slippers?|charger|adapter|toiletries|毛巾|浴巾|瓶装水|矿泉水|牙刷|枕头|被子|拖鞋|充电器|转换头|洗漱/i,
+  add('supplies','Towels, bottled water, chargers, toiletries, extra bedding',/towels?|toothbrush|soap|shampoo|bottl(?:ed|es? of) water|pillows?|blankets?|slippers?|charger|adapter|toiletries|umbrellas?|hangers?|bedding|duvet|毛巾|衣架|雨伞|毯子|浴巾|瓶装水|矿泉水|牙刷|枕头|被子|拖鞋|充电器|转换头|洗漱/i,
     '转前台后请选择「补充用品」，写明物品、数量和方便接收的时间。前台会回复确认是否有货及送达安排。',
     'Choose Room supplies when you send this to the desk. Include the items, quantity and a convenient time. The desk can confirm availability and delivery.',[],true)
-  add('repair','Maintenance, temperature, noise and outages',/broken|not working|doesn.t work|no hot water|leaking|air.?con|\ba\/?c\b|too (?:hot|cold)|noisy|noise|repair|maintenance|坏了|空调|噪音|太吵|没热水|漏水|报修|不工作|故障/i,
+  add('repair','Maintenance, temperature, noise and outages',/freezing|radiator|rattling|broken|not working|doesn.t work|no hot water|leaking|air.?con|\ba\/?c\b|too (?:hot|cold)|noisy|noise|repair|maintenance|坏了|空调|噪音|太吵|没热水|漏水|报修|不工作|故障/i,
     '请转前台并选择「设施报修」，写明出现问题的位置、情况和方便上门的时间。紧急情况请直接拨房内电话 '+c.phone+' 联系前台。',
     'Send a Maintenance request with the location, the problem and a time staff can visit. For urgent help, dial '+c.phone+' from your room.',[],true)
   add('quiet','Quiet hours, smoking',/smok|cigarette|vaping|quiet hours|吸烟|抽烟|禁烟|安静时段/i,
@@ -112,7 +124,7 @@ function guide(config){
 function clockValue(input){
   const s=input.replace(/[一二两三四五六七八九十]{1,3}(?=点|时|分)/g,n=>String(hanCount(n))).normalize('NFKC').toLowerCase().replaceAll('.m.','m').replace('半','30分')
   if(/\bnoon\b|中午十二点/.test(s))return 720
-  if(/\bmidnight\b|午夜十二点/.test(s))return 0
+  if(/\bmidnight\b|午夜12点/.test(s))return 0
   const match=s.match(/(?:^|[^\d])([01]?\d|2[0-3])\s*(?:(?::|点|时)\s*([0-5]\d)?\s*分?\s*(am|pm)?|(am|pm)\b)/)
   if(!match)return null
   const hour=Number(match[1]),period=match[3]||match[4]
@@ -120,6 +132,12 @@ function clockValue(input){
   return adjusted*60+Number(match[2]||0)
 }
 function timing(text,selected,config,lang){
+  const clauses=text.split(/[,，。；;!?！？\n]+|\s+and\s+/i).filter(clause=>clockValue(clause)!=null)
+  if(clauses.length>1){
+    const decisions=clauses.map(clause=>timing(clause,selected.filter(c=>c.re.test(clause)),config,lang))
+    if(!decisions.every(Boolean))return null
+    return {answer:decisions.map(d=>d.answer).join(lang==='zh'?'':' '),handoff:decisions.some(d=>d.handoff)}
+  }
   const minute=clockValue(text)
   if(minute==null)return null
   const result=(zh,en,handoff=false)=>({answer:lang==='zh'?zh:en,handoff})
@@ -146,14 +164,20 @@ function timing(text,selected,config,lang){
   return result('这个时间在正常入住开始时间之后或正好开始。','That’s at or after the usual check-in time.')
 }
 function shortFollowUp(text,history,cards){
-  const last=history.filter(m=>m.role==='user').at(-1)
-  if(!last||text.length>90)return []
-  const previous=cards.filter(c=>c.re.test(last.text))
-  if(!previous.length)return []
-  if(clockValue(text)!=null||/earlier|later|what about (?:then|tomorrow)|提前呢|晚一点|早一点|来得及吗/i.test(text))return previous.slice(0,1)
-  const find=id=>cards.find(c=>c.id===id)
-  if(/who built|how old|who were they|谁建|多大|几岁/i.test(text))return [find('history')]
-  if(/where|what (?:time|floor)|when|how (?:far|late|early)|is (?:it|that) (?:free|included)|weekend|which (?:line|exit)|在哪里|在哪|几楼|几点|时间呢|位置呢|多少钱|免费吗|包含吗|哪一站|哪个口|周末呢/i.test(text))return previous.slice(0,1)
+  if(text.length>90)return []
+  const isFollow=q=>clockValue(q)!=null||/earlier|later|what about|how about|what if|what (?:time|floor)|how (?:far|late|early)|is (?:it|that) (?:free|included)|weekend|which (?:line|exit)|^(?:and |but |so )?(?:where|when|how much|until when|is it|is that|who were they|what year)\b|提前呢|晚一点|早一点|来得及吗|在哪里|在哪|几楼|几点|时间呢|位置呢|多少钱|免费吗|包含吗|哪一站|哪个口|周末呢|那.*呢|还有吗|结束吗|谁建|多大|几岁|什么时候|还有什么|在哪儿/i.test(q)
+  if(!isFollow(text))return []
+  const past=history.filter(h=>h.role==='user').reverse()
+  for(const turn of past){
+    const previous=cards.filter(c=>c.re.test(turn.text))
+    if(!previous.length){
+      if(!isFollow(turn.text))break
+      continue
+    }
+    if(/who were they|谁建|多大|几岁/i.test(text)&&previous.some(c=>c.refs.includes('open')))return [cards.find(c=>c.id==='history')]
+    if(/earlier|早一点|提前/.test(text)&&previous.some(c=>c.id==='checkin'))return [cards.find(c=>c.id==='checkin')]
+    return previous.slice(0,1)
+  }
   return []
 }
 async function answerQuestion(env,config,text,lang,history){
@@ -164,8 +188,11 @@ async function answerQuestion(env,config,text,lang,history){
   }
   if(/^(?:hi|hello|hey|good (?:morning|afternoon|evening)|你好|您好|嗨)[!！,.。？?\s]*$/i.test(text))return response('您好，欢迎来到巴公房子！想了解早餐、交通，还是老楼的故事？','Welcome to Bagong House! Would you like breakfast details, directions or the story of the building?')
   if(/^(?:thanks?(?: you)?|谢谢|感谢)[!！,.。\s]*$/i.test(text))return response('不客气，祝您住得愉快！','You’re very welcome. Enjoy your stay!')
-  if(/(?:room|suite|upgrade|booking|reservation).{0,35}(?:book|reserve|availab|guarantee|tonight|tomorrow|change|cancel|price|rate)|(?:guarantee|upgrade|availab|book|reserve).{0,28}(?:room|suite|reservation)|房态|有房|有空房|空房|订房|预订房间|订一间|江景房|套房.*(?:有|订|空)|升级房型|房型升级|取消预订/i.test(text))return response('这里无法查看实时房态或保证特定房型。请转前台说明入住日期和房型偏好，由前台核实余房和价格。','I can’t check live availability or guarantee a room type here. Send your dates and room preference to the front desk to confirm availability and rates.',true)
+  if(!/breakfast|housekeeping|clean|维修|打扫|早餐/i.test(text)&&/(?:room|suite|upgrade|booking|reservation).{0,35}(?:book|reserve|availab|guarantee|tonight|tomorrow|change|cancel|price|rate)|(?:guarantee|upgrade|availab|book|reserve).{0,28}(?:room|suite|reservation)|房态|有房|有空房|空房|订房|预订房间|订一间|江景房|套房.*(?:有|订|空)|升级房型|房型升级|取消预订/i.test(text))return response('这里无法查看实时房态或保证特定房型。请转前台说明入住日期和房型偏好，由前台核实余房和价格。','I can’t check live availability or guarantee a room type here. Send your dates and room preference to the front desk to confirm availability and rates.',true)
   let hits=cards.filter(c=>c.re.test(text))
+  if(hits.some(c=>c.id==='stationTaxi'))hits=hits.filter(c=>c.id!=='address')
+  if(hits.some(c=>c.id==='tower'))hits=hits.filter(c=>!['address','metro','walk'].includes(c.id))
+  if(hits.some(c=>c.id==='breakfast')&&/(?:included|含早|包早)/i.test(text))hits=hits.filter(c=>c.id!=='unsupported')
   if(hits.some(c=>c.id==='luggage')&&/before check|after check|入住前|退房后/i.test(text))hits=hits.filter(c=>!['checkout','checkin','desk'].includes(c.id))
   if(hits.some(c=>c.id==='airport'||c.id==='rail'))hits=hits.filter(c=>c.id!=='metro'&&(c.id!=='checkin'||/check[ -]?in|入住|拿房/i.test(text)))
   if(hits.some(c=>c.id==='walk')&&/half an hour|30 min|半小时|30分钟/i.test(text))hits=hits.filter(c=>c.id!=='checkout')
@@ -179,11 +206,13 @@ async function answerQuestion(env,config,text,lang,history){
   const matched=ai?.selected.length?ai:{selected:hits,handoff:!!ai?.handoff}
   const timed=timing(text,matched.selected,config,lang)
   const selected=matched?.selected.slice(0,3)||[]
-  const answer=[timed?.answer,...selected.map(card=>card[lang])].filter(Boolean).join('\n\n')||(lang==='zh'?'这项信息暂未确认，请转前台核实。':'I don’t have confirmed information on that. Please send your question to the front desk.')
+  const unknownFloor=selected.some(c=>c.id==='fitness')&&/floor|where|几楼|哪层|在哪/i.test(text)
+  const floorNote=unknownFloor?(lang==='zh'?'须知未注明楼层，请让前台指路。':'The guide doesn’t specify the floor. Please ask reception for directions.'):null
+  const answer=[timed?.answer,floorNote,...selected.map(card=>card[lang])].filter(Boolean).join('\n\n')||(lang==='zh'?'这项信息暂未确认，请转前台核实。':'I don’t have confirmed information on that. Please send your question to the front desk.')
   const sources=[...new Set(selected.flatMap(c=>c.refs))].map(k=>{
     const [zh,en,url]=sourcesById[k]
     return {title:lang==='en'?en:zh,url}
   })
   const needsDesk=/late check|early check|book (?:a|me)|reserve|please (?:help|send)|can.t connect|not connect|shuttle|complain|emergency|提前入住|延迟退|预订|叫车|接送|连不上|投诉|紧急/i.test(text)
-  return {answer,sources,handoff:!selected.length||!!timed?.handoff||matched.handoff||needsDesk||selected.some(c=>c.desk),mode:ai?'ai':hits.length?'guide':'fallback'}
+  return {answer,sources,handoff:!selected.length||unknownFloor||!!timed?.handoff||matched.handoff||needsDesk||selected.some(c=>c.desk),mode:ai?'ai':hits.length?'guide':'fallback'}
 }

@@ -1,4 +1,4 @@
-import {$,t,lang,switchLanguage,esc,api,sensitive,privacy,guestKey,clock,ic,brand,langBtn,badge,countUnread,state,kinds,states,message,composer,ratingView,sheet,toast} from './client.js'
+import {$,t,lang,switchLanguage,esc,api,sendOnce,sensitive,privacy,guestKey,clock,ic,brand,langBtn,badge,countUnread,state,kinds,states,message,composer,ratingView,sheet,toast} from './client.js'
 import {art} from './art.js'
 const main=$('#main')
 const storage='bagong-desk'
@@ -131,13 +131,14 @@ async function save(action,fields,btn){
   const form=btn.form
   if(form)form.querySelectorAll('textarea,input,select').forEach(f=>f.disabled=true)
   try{
-    await api('desk/'+action,fields)
+    if(action==='message')await sendOnce('desk/message',fields)
+    else await api('desk/'+action,fields)
     if(data!==owner)return
     if(action==='config'){
       $('#sheet').close()
       toast(t('须知已更新','Guide updated.'))
     }
-    if(action==='message'){
+    if(action==='message' && drafts[fields.ticketId]===fields.text){
       drafts[fields.ticketId]=''
       if(current()?.id===fields.ticketId){$('#reply textarea').value='';$('#reply textarea').rows=1}
     }
